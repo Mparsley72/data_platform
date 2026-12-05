@@ -27,6 +27,30 @@ Use the following prefixes as semantic model types:
 
 The prefix describes the model's role, not merely its materialization or physical location. A model should not receive a prefix just to satisfy a naming rule; its purpose must genuinely match the definition.
 
+#### Naming order: subject first, operation second
+
+After the model-type prefix, use **noun–verb** ordering for transformation models. Put the business domain or subject immediately after `TR_`, followed by the operation or transformation being performed. This keeps related models grouped alphabetically by business subject while still making each transformation's purpose clear.
+
+Examples:
+
+- `TR_ACCOUNT_CALCULATE_DAILY_BALANCES`
+- `TR_ACCOUNT_IDENTIFY_DORMANT_ACCOUNTS`
+- `TR_CUSTOMER_RESOLVE_DUPLICATES`
+
+Do not use verb–noun ordering such as `TR_CALCULATE_ACCOUNT_BALANCES`. The subject-first convention is intentional and should be applied consistently.
+
+For noun-oriented model types (`FCT_`, `DIM_`, `OBT_`, `REF_`, and `MAP_`), follow the prefix with the business subject and a concise description of the entity, event, or relationship. Use plural nouns when the relation represents a collection of records, while retaining established business terminology where a singular or uncountable term is more accurate.
+
+Examples:
+
+- `FCT_ACCOUNT_TRANSACTIONS`
+- `DIM_CUSTOMERS`
+- `OBT_CUSTOMER_DEPOSIT_ACTIVITY`
+- `REF_ACCOUNT_TYPES`
+- `MAP_ACCOUNT_SOURCE_PRODUCT_CODES`
+
+Use consistent business vocabulary across model names. Do not alternate between synonyms such as customer/client unless they represent distinct business concepts.
+
 ### 2. Layer placement
 
 - `FCT_`, `DIM_`, and `OBT_` models belong in the curated layer by default.
@@ -36,13 +60,31 @@ The prefix describes the model's role, not merely its materialization or physica
 
 The prefix and directory structure should reinforce one another, but neither should be used as a substitute for model documentation. Every curated fact must document its grain.
 
-### 3. OBT is an explicit modeling choice
+### 3. One properties YAML file per model
+
+Each dbt model must have its own model properties YAML file. Do not consolidate many model definitions into a large shared `schema.yml` or domain-wide properties file.
+
+Use a colocated, matching filename for the SQL model and its properties file. For example:
+
+```text
+models/
+  curated/
+    dimensions/
+      dim_customers.sql
+      dim_customers.yml
+```
+
+The model's YAML file owns that model's properties, including its description, column descriptions, tests, constraints, and model-level configuration where appropriate. Source declarations and genuinely shared project-level configuration remain in their appropriate dedicated files; this one-file-per-model rule applies to dbt model properties.
+
+This convention keeps reviews focused, reduces merge conflicts, and makes model ownership and documentation easier to maintain. The file should contain one model definition and should not become a catch-all for neighboring models.
+
+### 4. OBT is an explicit modeling choice
 
 An `OBT_` model is not a replacement for a well-designed dimensional model. It is a deliberate denormalized interface for a defined consumer or workload where a wide, flattened relation is useful.
 
 Document the intended consumers, grain, refresh behavior, and reason for not exposing a Kimball-style fact/dimension interface. Avoid creating an OBT merely because joining dimensions is inconvenient.
 
-### 4. CI check for hard-coded physical table references
+### 5. CI check for hard-coded physical table references
 
 Add a Python-based CI check that scans dbt SQL for literal physical relation references, including fully qualified names and other hard-coded table references in relation positions.
 
@@ -59,7 +101,7 @@ The scanner must avoid reporting relation-like text inside SQL comments and stri
 
 The exact scanner implementation and detection grammar should be validated against representative project SQL before being treated as complete. Do not rely on a single broad regular expression that misclassifies arbitrary SQL text.
 
-### 5. CI placement
+### 6. CI placement
 
 Run the relation-reference check as a required pull-request validation alongside SQL linting and dbt parse/compile checks. It should run without Snowflake credentials and should not require a live warehouse.
 
@@ -67,7 +109,8 @@ The script should have unit tests for both prohibited and permitted patterns. CI
 
 ## Consequences
 
-- Model names communicate semantic intent and support consistent navigation.
+- Model names communicate semantic intent and support consistent navigation, with subject-first ordering for transformations.
+- One properties YAML file per model keeps documentation and tests small, local, and reviewable.
 - OBT models are visible as intentional denormalized products rather than accidental wide tables.
 - dbt's dependency graph remains the source of truth for model lineage.
 - Hard-coded physical relation references are caught before merge.
