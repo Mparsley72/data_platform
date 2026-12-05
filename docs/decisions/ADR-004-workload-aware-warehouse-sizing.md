@@ -47,9 +47,9 @@ This is illustrative configuration, not a claim that dbt automatically changes t
 ### 4. Make the assignment observable
 
 The repository should document:
-- The default warehouse tier and the criteria for an exception.
+- The profile's default warehouse and the criteria for a model-level override.
 - Which models are assigned to medium and why.
-- How the selected tier is applied during dbt execution.
+- The use of `snowflake_warehouse` in `dbt_project.yml`, model properties, or SQL model configuration.
 - How developers can override the warehouse for controlled testing without committing environment-specific values.
 
 Warehouse selection should be visible in model configuration or execution configuration and reviewable in pull requests.
@@ -72,10 +72,10 @@ No credentials or account-specific secrets belong in the repository. This ADR do
 - Larger workloads have a documented path to more compute.
 - Warehouse assignment becomes an explicit engineering decision rather than an ad hoc user setting.
 - The project can demonstrate cost-aware workload management.
-- The implementation must account for dbt's actual warehouse/session behavior; a metadata field alone does not switch warehouses.
+- Model-level warehouse selection uses the supported Snowflake adapter configuration and remains visible in dbt project/model config.
 
 ## Open implementation details
 
-1. Validate the cleanest supported way to apply warehouse tiers to dbt models with the selected dbt version and Snowflake adapter.
-2. Decide whether tier-specific execution is implemented as separate dbt jobs/selectors or through a verified per-model mechanism.
+1. Pin and validate the selected dbt-snowflake version in CI, including a small integration check that confirms model-level warehouse switching.
+2. Decide whether any special Dynamic Table initialization or refresh warehouse settings are needed; these are separate from ordinary model execution.
 3. Set concrete auto-suspend and scaling values only after defining the intended workload and environment behavior.
