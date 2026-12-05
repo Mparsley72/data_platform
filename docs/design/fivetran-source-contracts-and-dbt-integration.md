@@ -2,7 +2,8 @@
 
 - **Status:** Research note / proposed design
 - **Date:** 2026-12-05
-- **Scope:** Salesforce, Google Analytics 4, optional HubSpot, custom banking source
+- **Scope:** Salesforce, Google Analytics 4, custom banking source
+- **CRM decision:** Salesforce selected; HubSpot excluded from the initial scope
 - **Research basis:** Fivetran connector documentation, Fivetran Terraform provider documentation, dbt-utils source, Snowflake Dynamic Tables documentation
 
 ## 1. Recommendation
@@ -227,3 +228,22 @@ All references below are official product documentation or project source:
 - Fivetran Terraform connector resource: https://registry.terraform.io/providers/fivetran/fivetran/latest/docs/resources/connector
 - dbt-utils star macro: https://github.com/dbt-labs/dbt-utils/blob/main/macros/sql/star.sql
 - Snowflake Dynamic Tables schema evolution: https://docs.snowflake.com/en/user-guide/dynamic-tables/modify
+
+
+## 8. Platform and infrastructure decisions
+
+Salesforce is the selected CRM connector for the initial implementation. HubSpot is retained only as a documented alternative, not as an active source in the initial project scope.
+
+The project is Snowflake-first. Source models, macros, and materializations may use Snowflake-native SQL and features directly. We are not targeting ANSI portability or another warehouse. Do not add compatibility abstractions without a concrete need.
+
+Terraform will have one root-level directory with platform-specific areas:
+
+```text
+terraform/
+  snowflake/
+  fivetran/
+  dbt/
+```
+
+The detailed rationale and trade-offs are recorded in ADR-002:
+`docs/decisions/ADR-002-snowflake-first-platform-and-terraform-layout.md`.
