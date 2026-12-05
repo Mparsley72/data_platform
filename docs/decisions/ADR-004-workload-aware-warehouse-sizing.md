@@ -27,22 +27,21 @@ The standard dbt target uses the small warehouse. Models should not be assigned 
 
 ### 3. Medium is an explicit model-level exception
 
-A model that needs more compute may declare the medium warehouse through dbt model configuration. The implementation should use a centralized, project-owned configuration mechanism, such as a model meta field and a macro or execution selector that resolves the configured warehouse.
+Use the Snowflake adapter's native `snowflake_warehouse` model configuration. The default warehouse is set in the dbt profile; a model-level configuration overrides it for that model. The adapter switches to the configured warehouse before running the model and restores the previous warehouse afterward.
 
-Illustrative intent:
+For example, keep the small warehouse as the profile default and override only the larger model:
 
 ```yaml
+# dbt_project.yml
 models:
   data_platform:
+    +snowflake_warehouse: ANALYTICS_SMALL_WH
     curated:
-      +meta:
-        warehouse_tier: small
       fct_large_periodic_activity:
-        +meta:
-          warehouse_tier: medium
+        +snowflake_warehouse: ANALYTICS_MEDIUM_WH
 ```
 
-This is illustrative configuration, not a claim that dbt automatically changes the active Snowflake warehouse per model. The implementation must validate the selected mechanism against the dbt version and execution behavior. If model-level warehouse switching is not reliably supported in a single invocation, use separate selectors/jobs or another explicit execution boundary rather than implying per-model switching that does not occur.
+The same setting can be applied to an individual model in its SQL `config()` block or in its model properties YAML. Prefer the project-level default plus narrowly scoped overrides so the sizing policy is easy to audit. This is a native dbt-snowflake capability; no custom macro, metadata convention, selector, or separate job is required for ordinary model execution. Tests can also have their own `snowflake_warehouse` configuration where useful.
 
 ### 4. Make the assignment observable
 
