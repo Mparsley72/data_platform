@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: fct_opportunity
+    description: Opportunity-grain fact table. Amounts remain in each record's currency; aggregate across currencies only after applying an approved FX policy.
+    columns:
+      - name: opportunity_id
+        description: One row per active Salesforce Opportunity.
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Related Account identifier. It is nullable in Salesforce and may reference an Account excluded from the current-state dimension.
+      - name: amount
+        description: Opportunity amount in currency_code.
+      - name: currency_code
+        description: Currency associated with amount.

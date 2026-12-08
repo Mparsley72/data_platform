@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: tr_opportunity_enrich_account
+    description: Opportunity-level transformation enriched with current, non-deleted Account attributes. Amounts are not converted across currencies.
+    columns:
+      - name: opportunity_id
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Salesforce Account identifier from the opportunity.
+      - name: amount
+        description: Opportunity amount in the source record currency.

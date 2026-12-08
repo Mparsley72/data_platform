@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_salesforce__contact
+    description: Cleaned Salesforce Contact records with source deletion metadata retained.
+    columns:
+      - name: contact_id
+        description: Stable Salesforce Contact identifier.
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Related Salesforce Account identifier, when present.
+      - name: is_deleted
+        description: Fivetran deletion marker normalized to a non-null boolean.
+        tests:
+          - not_null

@@ -1,0 +1,90 @@
+version: 2
+
+sources:
+  - name: salesforce
+    description: >
+      Logical source contract for the Salesforce objects replicated by Fivetran.
+      Object and column availability must be confirmed against the selected
+      Salesforce org before any real connector is configured.
+    database: "{{ env_var('DBT_RAW_DATABASE', 'RAW') }}"
+    schema: salesforce
+    tables:
+      - name: account
+        description: Salesforce Account records as replicated by Fivetran.
+        columns:
+          - name: id
+            description: Salesforce Account ID.
+          - name: name
+            description: Account display name.
+          - name: parentid
+            description: Parent Account ID, when present.
+          - name: type
+            description: Salesforce account type.
+          - name: industry
+            description: Salesforce industry classification.
+          - name: ownerid
+            description: Salesforce owner ID.
+          - name: createddate
+            description: Salesforce record creation timestamp.
+          - name: lastmodifieddate
+            description: Salesforce record modification timestamp.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker; retained for downstream deletion handling.
+          - name: _fivetran_synced
+            description: Timestamp when Fivetran last synced this record.
+      - name: contact
+        description: Salesforce Contact records as replicated by Fivetran.
+        columns:
+          - name: id
+            description: Salesforce Contact ID.
+          - name: accountid
+            description: Related Account ID, when present.
+          - name: firstname
+            description: Contact first name.
+          - name: lastname
+            description: Contact last name.
+          - name: email
+            description: Contact email address.
+          - name: title
+            description: Contact job title.
+          - name: createddate
+            description: Salesforce record creation timestamp.
+          - name: lastmodifieddate
+            description: Salesforce record modification timestamp.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker; retained for downstream deletion handling.
+          - name: _fivetran_synced
+            description: Timestamp when Fivetran last synced this record.
+      - name: opportunity
+        description: Salesforce Opportunity records as replicated by Fivetran.
+        columns:
+          - name: id
+            description: Salesforce Opportunity ID.
+          - name: accountid
+            description: Related Account ID.
+          - name: name
+            description: Opportunity name.
+          - name: stagename
+            description: Salesforce opportunity stage.
+          - name: amount
+            description: Opportunity amount in the Salesforce record currency.
+          - name: currencyisocode
+            description: ISO currency code when multi-currency is enabled.
+          - name: probability
+            description: Salesforce probability percentage.
+          - name: closedate
+            description: Expected or actual close date.
+          - name: isclosed
+            description: Whether Salesforce considers the opportunity closed.
+          - name: iswon
+            description: Whether Salesforce considers the opportunity won.
+          - name: ownerid
+            description: Salesforce opportunity owner ID.
+          - name: createddate
+            description: Salesforce record creation timestamp.
+          - name: lastmodifieddate
+            description: Salesforce record modification timestamp.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker; retained for downstream deletion handling.
+          - name: _fivetran_synced
+            description: Timestamp when Fivetran last synced this record.

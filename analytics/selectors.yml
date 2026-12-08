@@ -1,0 +1,16 @@
+selectors:
+  - name: staging
+    description: Source-aligned staging models.
+    definition:
+      method: path
+      value: models/staging
+  - name: curated
+    description: Curated analytical products.
+    definition:
+      method: path
+      value: models/curated
+  - name: marts
+    description: Governed domain data products.
+    definition:
+      method: path
+      value: models/marts
