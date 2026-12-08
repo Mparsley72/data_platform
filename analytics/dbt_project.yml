@@ -29,3 +29,6 @@ models:
     marts:
       +schema: marts
       +materialized: table
+    integrations:
+      +schema: integrations
+      +materialized: table
