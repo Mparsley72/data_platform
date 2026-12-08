@@ -9,35 +9,45 @@ RNA is the banking system of record for customer and financial relationships. Sa
 ## Business journey
 
 1. A dealership, merchant, or individual prospect is created and worked in Salesforce.
-2. Sales activity progresses through Salesforce leads, accounts, contacts, and opportunities.
-3. Once established, RNA may hold an individual or organization as a customer, with separate banking accounts and products.
-4. A governed identity crosswalk links the Salesforce record to the RNA customer and a stable enterprise party key.
-5. Curated dbt models represent the customer relationship consistently.
-6. A Salesforce integration model exposes a deliberately limited set of RNA-derived attributes for sales-team context.
+2. Sales activity progresses through Salesforce leads, accounts, contacts, opportunities, and related people.
+3. RNA stores natural-person and organization party records separately in PERSON and ORG.
+4. The intermediate ref_rna_customers model creates a unified customer reference from those source entities, using namespaced RNA keys.
+5. A governed identity crosswalk links Salesforce records to the RNA customer reference and a stable enterprise party key.
+6. Curated dbt models represent the customer relationship consistently.
+7. A Salesforce integration model exposes a deliberately limited set of RNA-derived attributes for sales-team context.
 
-The first implementation focuses on Salesforce Account to RNA Customer mapping. Contact-to-person mapping, loans, transactions, and POS activation are subsequent extensions—not assumptions embedded in this initial contract.
+The first implementation focuses on Salesforce Account to RNA customer mapping. Contact-to-person mapping, loans, transactions, and POS activation are subsequent extensions—not assumptions embedded in this initial contract.
+
+## RNA source and customer reference
+
+The illustrative RNA source contract has separate PERSON and ORG tables. Staging standardizes each entity independently in stg_rna__person and stg_rna__org.
+
+ref_rna_customers is the intermediate customer reference; there is no assumed native RNA CUSTOMER table. It unions non-deleted person and organization records at one row per source entity. The customer key is namespaced to prevent key collisions: PERSON:<person_id> or ORG:<org_id>. The model carries source_record_type and source_record_id so the native source entity remains traceable.
+
+The first-pass contract treats each non-deleted PERSON and ORG record as a customer. Confirm that eligibility rule and the meaning of each source status against actual RNA extracts. An RNA financial account is a separate relationship/product and must not be substituted for a person, organization, or customer.
 
 ## Identity mapping contract
 
-`rna.customer_identity_crosswalk` is an illustrative contract for a stewarded crosswalk. It may be delivered as a governed reference dataset rather than maintained by the transactional RNA application. Each mapping records source system, source entity type, source record ID, RNA customer ID when known, enterprise party ID, match method, approval status, effective dates, and reviewer.
+rna.customer_identity_crosswalk is an illustrative contract for a stewarded crosswalk. It may be delivered as a governed reference dataset rather than maintained by the transactional RNA application. Each mapping records source system, source entity type, source record ID, the namespaced RNA customer ID when known, enterprise party ID, match method, approval status, effective dates, and reviewer.
 
-`map_party_source_identity` includes approved, non-deleted mappings while retaining effective-dated history. It does not perform fuzzy matching, infer identity from names or email addresses, or approve its own matches. A separate stewardship process must resolve conflicts and populate the crosswalk.
+map_party_source_identity includes approved, non-deleted mappings while retaining effective-dated history. For RNA source records, source_record_type is PERSON or ORG. It does not perform fuzzy matching, infer identity from names or email addresses, or approve its own matches. A separate stewardship process must resolve conflicts and populate the crosswalk.
 
-For RNA customers without a stewarded enterprise party key, `dim_customer` uses a namespaced RNA-local fallback (`RNA:<customer_id>`). This fallback is not evidence that a Salesforce record represents the same party.
+For RNA customers without a stewarded enterprise party key, dim_customer uses a namespaced RNA-local fallback (RNA:PERSON:<id> or RNA:ORG:<id>). This fallback is not evidence that a Salesforce record represents the same party.
 
 ## Outbound Salesforce contract
 
-`integrations/salesforce/salesforce__account_customer_status` produces one row per currently eligible Salesforce Account mapping. It exposes the RNA customer identifier, customer type, customer status, party key, and match method. It intentionally excludes balances, transaction data, and sensitive personal attributes.
+integrations/salesforce/salesforce__account_customer_status produces one row per currently eligible Salesforce Account mapping. It exposes the RNA customer identifier, customer type, customer status, party key, and match method. It intentionally excludes balances, transaction data, and sensitive personal attributes.
 
 The model is a Snowflake-side dataset contract only. Fivetran activation, Salesforce field mapping, write permissions, retries, deletion behavior, and operational monitoring must be designed and configured separately. Building this model does not cause data to be written back to Salesforce.
 
 ## Assumptions requiring validation
 
-- RNA customer table and field names are illustrative and must be verified.
-- RNA supports customer records for both people and organizations; actual customer type values must be confirmed.
+- RNA PERSON and ORG table names and field names are illustrative and must be verified.
+- Every non-deleted PERSON and ORG record is treated as a customer in this reference design; validate that population rule.
+- The source status fields represent a comparable customer relationship status; confirm or replace with a governed mapping.
 - The crosswalk is governed, effective-dated, and approved by an authorized business process.
 - Actual Salesforce Account fields and destination custom fields must be verified before activation.
-- The current-state integration uses `current_timestamp()` to select mappings effective at execution time. Historical reporting should use an explicit as-of timestamp.
+- The current-state integration uses current_timestamp() to select mappings effective at execution time. Historical reporting should use an explicit as-of timestamp.
 - Source deletion metadata and retention semantics must be confirmed for each replicated object.
 
 ## Security and ownership

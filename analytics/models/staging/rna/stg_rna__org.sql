@@ -1,17 +1,19 @@
 with source as (
 
-    select * from {{ source('rna', 'customer') }}
+    select * from {{ source('rna', 'org') }}
 
 ),
 
 renamed as (
 
     select
-        customer_id::varchar as customer_id,
-        upper(customer_type)::varchar as customer_type,
-        upper(customer_status)::varchar as customer_status,
+        org_id::varchar as org_id,
         legal_name::varchar as legal_name,
-        display_name::varchar as display_name,
+        doing_business_as_name::varchar as doing_business_as_name,
+        org_type::varchar as org_type,
+        email_address::varchar as email_address,
+        phone_number::varchar as phone_number,
+        upper(status)::varchar as status,
         created_at::timestamp_ntz as created_at,
         updated_at::timestamp_ntz as updated_at,
         coalesce(is_deleted, false)::boolean as is_deleted,
