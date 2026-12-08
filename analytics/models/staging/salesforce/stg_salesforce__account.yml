@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_salesforce__account
+    description: Cleaned Salesforce Account records. Soft-deleted rows remain present so downstream models can apply explicit deletion policy.
+    columns:
+      - name: account_id
+        description: Stable Salesforce Account identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_name
+        description: Account display name.
+      - name: is_deleted
+        description: Fivetran deletion marker normalized to a non-null boolean.
+        data_tests:
+          - not_null
