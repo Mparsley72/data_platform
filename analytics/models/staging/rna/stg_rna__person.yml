@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_rna__person
+    description: >
+      Standardized RNA person entity. Source columns are an illustrative
+      contract and must be reconciled to the actual RNA extract.
+    columns:
+      - name: person_id
+        description: Source-system identifier for the person record.
+        tests:
+          - not_null
+          - unique
+      - name: status
+        description: Source person status; customer eligibility semantics require validation.
+      - name: is_deleted
+        description: Normalized source deletion indicator.
+        tests:
+          - not_null
+      - name: fivetran_is_deleted
+        description: Normalized Fivetran deletion marker.
+        tests:
+          - not_null
