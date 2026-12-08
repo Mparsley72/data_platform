@@ -6,12 +6,12 @@ models:
     columns:
       - name: contact_id
         description: Stable Salesforce Contact identifier.
-        data_tests:
+        tests:
           - not_null
           - unique
       - name: account_id
-        description: Related Salesforce Account identifier, when available.
+        description: Related Salesforce Account identifier, when present.
       - name: is_deleted
         description: Fivetran deletion marker normalized to a non-null boolean.
-        data_tests:
+        tests:
           - not_null
