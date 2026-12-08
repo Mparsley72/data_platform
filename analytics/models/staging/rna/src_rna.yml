@@ -1,0 +1,61 @@
+version: 2
+
+sources:
+  - name: rna
+    description: >
+      Illustrative RNA source contract for customer and identity data. Table
+      names, columns, key semantics, and deletion behavior must be verified
+      against actual RNA extracts before connector configuration.
+    database: "{{ env_var('DBT_RAW_DATABASE', 'RAW') }}"
+    schema: rna
+    tables:
+      - name: customer
+        description: Customer master containing individuals and organizations.
+        columns:
+          - name: customer_id
+            description: Stable RNA customer identifier.
+          - name: customer_type
+            description: Customer classification such as PERSON or ORGANIZATION.
+          - name: customer_status
+            description: Banking relationship status defined by RNA.
+          - name: legal_name
+            description: Legal customer name; apply appropriate access controls.
+          - name: display_name
+            description: Preferred customer display name.
+          - name: created_at
+            description: Customer creation timestamp.
+          - name: updated_at
+            description: Most recent customer update timestamp.
+          - name: is_deleted
+            description: Source deletion indicator, if provided.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker, if present.
+          - name: _fivetran_synced
+            description: Fivetran synchronization timestamp, if present.
+      - name: customer_identity_crosswalk
+        description: Stewarded identity crosswalk; may be maintained outside RNA.
+        columns:
+          - name: source_system
+            description: Source system identifier, such as SALESFORCE or RNA.
+          - name: source_record_type
+            description: Source entity type, such as ACCOUNT, CONTACT, or CUSTOMER.
+          - name: source_record_id
+            description: Primary key of the source record.
+          - name: rna_customer_id
+            description: RNA customer identifier when established.
+          - name: party_id
+            description: Stable enterprise party identifier assigned through stewardship.
+          - name: match_method
+            description: Documented method used to establish the identity relationship.
+          - name: match_status
+            description: Review state; only APPROVED mappings are eligible.
+          - name: effective_from
+            description: Inclusive timestamp when mapping becomes effective.
+          - name: effective_to
+            description: Exclusive expiration timestamp; null means open-ended.
+          - name: reviewed_by
+            description: Steward or process identifier responsible for approval.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker, if present.
+          - name: _fivetran_synced
+            description: Fivetran synchronization timestamp, if present.
