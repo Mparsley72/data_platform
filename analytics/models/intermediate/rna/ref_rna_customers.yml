@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: ref_rna_customers
+    description: >
+      Unified current RNA customer reference built from separate PERSON and
+      ORG source entities. Grain is one non-deleted RNA person or organization.
+      The namespaced rna_customer_id prevents collisions between source keys
+      and is the key used by the identity crosswalk and downstream dimensions.
+    columns:
+      - name: rna_customer_id
+        description: PERSON:<person_id> or ORG:<org_id>.
+        tests:
+          - not_null
+          - unique
+      - name: source_record_type
+        description: RNA source entity used to construct the customer row.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['PERSON', 'ORG']
+      - name: source_record_id
+        description: Original source primary key without the namespace prefix.
+        tests:
+          - not_null
+      - name: customer_type
+        description: Unified customer party type.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['PERSON', 'ORGANIZATION']
+      - name: customer_status
+        description: Source status carried into the unified customer reference.
+      - name: legal_name
+        description: Person's assembled name or organization's legal name.
+      - name: display_name
+        description: Preferred person name or organization's doing-business-as name.
