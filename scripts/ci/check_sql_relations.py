@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Conservative guard for literal physical relations in dbt SQL.
+"""Detect literal relation references in dbt SQL outside comments and strings.
 
-This first version intentionally reports only relation references with at least
-two qualified identifier components. It ignores Jinja expressions, CTE names,
-comments, and single-quoted strings. Expand the grammar only with tests.
+The scanner is deliberately small and test-driven. It recognizes relation
+positions after FROM, JOIN, INTO, UPDATE, and USING; skips Jinja expressions,
+CTE names, subqueries, and table-valued functions. Review reported findings
+before adding narrowly scoped exceptions.
 """
 from __future__ import annotations
 
@@ -12,10 +13,10 @@ import re
 import sys
 from pathlib import Path
 
+IDENTIFIER = r'(?:[A-Za-z_][\w$]*|"(?:[^"]|"")+")'
 RELATION_KEYWORDS = re.compile(
     r"\b(?:from|join|into|update|using)\s+"
-    r"((?:[A-Za-z_][\w$]*|\"(?:[^\"]|\"\")+\")"
-    r"(?:\s*\.\s*(?:[A-Za-z_][\w$]*|\"(?:[^\"]|\"\")+\")){1,3})",
+    r"(" + IDENTIFIER + r"(?:\s*\.\s*" + IDENTIFIER + r"){0,3})",
     re.IGNORECASE,
 )
 CTE_PATTERN = re.compile(
@@ -85,6 +86,10 @@ def find_hard_coded_relations(sql: str) -> list[tuple[int, str]]:
         first_part = relation.split(".", 1)[0].strip('"').lower()
         if first_part in ctes:
             continue
+        # A following parenthesis indicates a subquery/table-valued function.
+        tail = masked[match.end(1):]
+        if tail.lstrip().startswith("("):
+            continue
         line = masked.count("\n", 0, match.start(1)) + 1
         findings.append((line, relation))
     return findings
@@ -102,12 +107,12 @@ def scan(paths: list[Path]) -> int:
                 failures += 1
                 continue
             for line, relation in find_hard_coded_relations(content):
-                print(f"{path}:{line}: hard-coded qualified relation: {relation}")
+                print(f"{path}:{line}: hard-coded relation: {relation}")
                 failures += 1
     if failures:
         print(f"Found {failures} prohibited relation reference(s).")
     else:
-        print("No hard-coded qualified relation references found.")
+        print("No hard-coded relation references found.")
     return 1 if failures else 0
 
 
