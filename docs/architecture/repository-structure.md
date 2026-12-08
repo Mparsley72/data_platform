@@ -6,25 +6,23 @@ The repository root is the platform boundary. Do not add another nested `data_pl
 
 ```text
 data_platform/
-├── analytics/                 # the complete dbt project
+├── analytics/
 │   ├── models/
-│   │   ├── staging/
+│   │   ├── staging/                 # source-aligned contracts
 │   │   │   ├── salesforce/
-│   │   │   ├── google_analytics/
-│   │   │   └── banking/
-│   │   ├── intermediate/
+│   │   │   ├── rna/
+│   │   │   └── google_analytics/
+│   │   ├── intermediate/            # reusable logic and mappings
 │   │   │   ├── salesforce/
-│   │   │   ├── google_analytics/
-│   │   │   └── banking/
+│   │   │   ├── party/
+│   │   │   └── google_analytics/
 │   │   ├── curated/
 │   │   │   ├── dimensions/
 │   │   │   ├── facts/
 │   │   │   └── obt/
-│   │   └── marts/
-│   │       ├── deposits/
-│   │       ├── lending/
-│   │       ├── customer/
-│   │       └── finance/
+│   │   ├── marts/                   # analytical distribution products
+│   │   └── integrations/             # destination-specific outbound contracts
+│   │       └── salesforce/
 │   ├── macros/
 │   ├── tests/
 │   ├── snapshots/
@@ -44,44 +42,41 @@ data_platform/
     └── workflows/
 ```
 
-The tree describes the intended organization. Directories are added with their first substantive files; avoid empty scaffolding that has no defined purpose.
+Directories are added with their first substantive files; avoid empty scaffolding without a defined purpose.
 
 ## dbt model layers
 
 ### Staging
 
-Organized by source system. Staging models provide a stable, consistently named interface over replicated source relations. Keep transformations limited to source-aligned cleanup, renaming, casting, and deletion metadata normalization.
+Organized by source system. Staging models provide a stable interface over replicated relations. Keep transformations limited to source-aligned cleanup, renaming, casting, and deletion metadata normalization.
 
 ### Intermediate
 
-Also organized by source system when the transformation remains source-specific. This layer owns reusable transformations, business logic, reference relations (`REF_`), mapping relations (`MAP_`), and transformation models (`TR_`). For genuinely cross-system transformations, use a deliberate business-domain subfolder rather than assigning an artificial source owner.
+Organized by source system when transformations remain source-specific. This layer owns reusable transformations, business logic, reference relations (`REF_`), mapping relations (`MAP_`), and transformation models (`TR_`). Use a deliberate business-domain subfolder such as `party` for cross-system identity logic.
 
 ### Curated
 
-Organized only by model type:
-- `dimensions/`: conformed dimensions (`DIM_`)
-- `facts/`: facts at a declared grain (`FCT_`)
-- `obt/`: intentional denormalized products (`OBT_`)
-
-Reference and mapping models are not additional curated folders; their default home is intermediate.
+Organized only by model type: `dimensions/` for dimensions (`DIM_`), `facts/` for facts at a declared grain (`FCT_`), and `obt/` for intentional denormalized products (`OBT_`). Reference and mapping models default to intermediate.
 
 ### Marts
 
-Organized by consuming business domain. Marts are governed distribution products with documented ownership, grain, intended consumers, schema expectations, and access requirements.
+Organized by consuming business domain. Marts are governed analytical products with documented ownership, grain, intended consumers, schema expectations, and access requirements. They should normally depend on curated models. A direct intermediate dependency is permitted when it materially simplifies delivery; document the reason rather than creating an artificial passthrough.
 
-A mart should normally depend on curated models. A direct intermediate-to-marts dependency is permitted when it materially simplifies delivery or avoids an artificial abstraction. Document the reason in the model or its documentation. This is a pragmatic exception, not a requirement to force every dependency through curated.
+### Integrations
+
+Organized by destination system. Integration models are outbound contracts, not general-purpose marts. They consume curated models and approved mappings, document destination keys and grain, expose only approved fields, and preserve system-of-record ownership. dbt builds the Snowflake-side dataset; a separately configured activation process handles delivery and destination writes.
 
 ## Naming and documentation
 
 - Use the semantic prefixes defined in ADR-003.
-- After a transformation prefix, put the business subject first and the operation second: `TR_ACCOUNT_CALCULATE_DAILY_BALANCES`.
-- Keep actual dbt filenames lowercase and use underscores; the uppercase prefixes in the naming standard describe semantic tokens, not a requirement for uppercase filesystem paths.
+- After a transformation prefix, put the business subject first and operation second: `TR_ACCOUNT_CALCULATE_DAILY_BALANCES`.
+- Keep actual dbt filenames lowercase with underscores; uppercase prefixes describe semantic tokens, not filesystem paths.
 - Each model has exactly one colocated properties YAML file with the same basename.
 - Use dbt `ref()` and `source()` for dependencies; do not hard-code physical relation names.
 
 ## Terraform boundary
 
-Terraform is a peer project to analytics, not a subdirectory of the dbt project. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`. Within each platform, separate reusable modules from environment-specific root configurations when there is a real reuse boundary. Keep state and provider configuration isolated by platform/environment; do not combine unrelated providers into one monolithic root.
+Terraform is a peer project to analytics. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`. Separate reusable modules from environment-specific roots only where there is a real reuse boundary. Keep state and provider configuration isolated by platform and environment.
 
 ## Git promotion
 

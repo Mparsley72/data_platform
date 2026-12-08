@@ -7,5 +7,6 @@
 | [ADR-003](ADR-003-model-naming-and-ci-relation-guards.md) | Model naming and SQL relation CI guards |
 | [ADR-004](ADR-004-workload-aware-warehouse-sizing.md) | Workload-aware Snowflake warehouse sizing |
 | [ADR-005](ADR-005-focused-dbt-data-testing.md) | Focused dbt data testing and batch execution |
+| [ADR-006](ADR-006-salesforce-rna-party-identity-and-activation.md) | Salesforce and RNA party identity and outbound activation |
 
-ADRs are proposed until reviewed and accepted. An ADR documents a decision; it does not imply its implementation or deployment is complete.
+ADRs document architecture decisions and do not imply their implementation or deployment is complete.

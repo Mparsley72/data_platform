@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: salesforce__account_customer_status
+    description: >
+      Outbound Salesforce Account enrichment contract. Grain is one currently
+      eligible Salesforce Account-to-RNA customer mapping. Exposes customer
+      relationship status only; it is not authoritative for banking data.
+      Reverse ETL delivery is not configured by this repository.
+    columns:
+      - name: salesforce_account_id
+        description: Destination Salesforce Account ID and activation key.
+        tests:
+          - not_null
+          - unique
+      - name: rna_customer_id
+        description: RNA customer identifier associated through an approved mapping.
+        tests:
+          - not_null
+      - name: party_id
+        description: Stewarded enterprise party identifier.
+        tests:
+          - not_null
+      - name: rna_customer_status
+        description: Current RNA customer relationship status.
+        tests:
+          - not_null
+      - name: identity_match_method
+        description: Auditable method used to establish the identity relationship.
+        tests:
+          - not_null

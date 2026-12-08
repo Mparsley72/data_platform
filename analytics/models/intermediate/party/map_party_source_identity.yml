@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: map_party_source_identity
+    description: >
+      Approved source-record-to-party mappings from the stewarded identity
+      crosswalk. Grain is one source record per effective mapping version.
+      Pending, rejected, and deleted mappings are excluded; historical
+      approved mappings remain available for point-in-time interpretation.
+    columns:
+      - name: source_system
+        tests:
+          - not_null
+      - name: source_record_type
+        tests:
+          - not_null
+      - name: source_record_id
+        tests:
+          - not_null
+      - name: party_id
+        tests:
+          - not_null
+      - name: effective_from
+        tests:
+          - not_null

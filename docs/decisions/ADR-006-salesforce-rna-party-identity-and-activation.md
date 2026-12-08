@@ -1,0 +1,27 @@
+# ADR-006: Salesforce and RNA party identity and activation
+
+- Status: Accepted as a reference architecture
+- Date: 2026-12-07
+
+## Context
+
+The platform needs to demonstrate a customer lifecycle across Salesforce sales engagement and RNA banking relationships. The same real-world organization or person may be represented in both systems, but record identifiers and lifecycle semantics differ. Salesforce Accounts are CRM organizations; RNA customers are banking parties; RNA financial accounts are separate financial products or relationships.
+
+## Decision
+
+- Treat Salesforce as the system of engagement for sales activity.
+- Treat RNA as the system of record for banking customer and financial relationship status.
+- Represent cross-system identity through an effective-dated, stewarded crosswalk with a stable enterprise `party_id`.
+- Build the crosswalk into an intermediate `MAP_` model; do not hide matching rules in downstream joins or infer identity from names or email alone.
+- Support person and organization customer types in the RNA contract, subject to validation against the actual source.
+- Keep curated customer and party representations separate from source-specific Salesforce Account and RNA financial-account concepts.
+- Add an `integrations/` model layer for destination-specific outbound contracts. These models consume governed upstream logic and expose only approved attributes.
+- Keep reverse ETL delivery, destination writes, and operational activation outside dbt model execution.
+
+## Consequences
+
+- Mapping approval, conflict resolution, and effective dating require an explicit stewardship process.
+- Unmatched RNA customers may use a namespaced RNA-local key, which must not be mistaken for a cross-system match.
+- Integration models need stable destination keys, documented grain, and controlled field lists.
+- Security review and destination permissions are prerequisites for activation.
+- Source contracts remain illustrative until actual RNA and Salesforce schemas are verified.

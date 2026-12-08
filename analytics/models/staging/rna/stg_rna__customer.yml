@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_rna__customer
+    description: >
+      Standardized RNA customer records. The source contract is illustrative;
+      confirm actual fields and deletion semantics before deployment.
+    columns:
+      - name: customer_id
+        description: Stable RNA customer identifier.
+        tests:
+          - not_null
+          - unique
+      - name: customer_type
+        description: Customer classification; expected values require source validation.
+      - name: customer_status
+        description: RNA-defined customer relationship status.
+      - name: is_deleted
+        description: Normalized source deletion indicator.
+        tests:
+          - not_null
+      - name: fivetran_is_deleted
+        description: Normalized Fivetran deletion marker.
+        tests:
+          - not_null
