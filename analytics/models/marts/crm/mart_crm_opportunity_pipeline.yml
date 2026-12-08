@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: mart_crm_opportunity_pipeline
+    description: Opportunity pipeline summary by stage and currency. Currency is deliberately part of the grain to prevent invalid cross-currency totals.
+    columns:
+      - name: opportunity_stage
+        data_tests:
+          - not_null
+      - name: currency_code
+        description: Currency grouping key; null when the source record does not supply a currency.
+      - name: opportunity_count
+        data_tests:
+          - not_null
+      - name: pipeline_amount
+        description: Sum of opportunity amount within the same stage and currency.
