@@ -14,8 +14,12 @@ All dbt code and configuration lives in this directory.
 
 ## Local setup
 
-Install a dbt-snowflake version compatible with the project and configure a local dbt profile outside version control. Do not commit credentials or account identifiers.
+Install a compatible `dbt-snowflake` adapter and configure a local profile outside version control. `profiles.yml.example` is a starting point for browser-based SSO; copy it to `~/.dbt/profiles.yml` and adapt authentication to the organization's policy. Do not commit credentials or account identifiers.
 
 The default model warehouse is `ANALYTICS_SMALL_WH`. Set `DBT_DEFAULT_WAREHOUSE` to override it locally; individual models may use the native `snowflake_warehouse` config for a justified exception.
 
-The initial project intentionally has no fabricated source data and no claims of successful warehouse execution. Connector schemas and model SQL will be added against verified Fivetran source contracts.
+## Reference pipeline
+
+The Salesforce example includes source contracts and a representative Account, Contact, and Opportunity path through staging, intermediate, curated, and the CRM mart. Its assumptions and model grains are documented in [Salesforce example pipeline](../docs/architecture/salesforce-example-pipeline.md).
+
+This is a reference implementation, not a connected pipeline. No sample customer data, live source, or successful warehouse execution is implied.
