@@ -11,6 +11,10 @@ class RelationScannerTests(unittest.TestCase):
         self.assertEqual(found[0][1], "analytics_prod.curated.dim_customers")
         self.assertEqual(found[1][1], "RAW_DB.CRM.ACCOUNT")
 
+    def test_flags_unqualified_literal_relation(self):
+        found = find_hard_coded_relations("select * from hard_coded_customer_table")
+        self.assertEqual(found, [(1, "hard_coded_customer_table")])
+
     def test_ignores_comments_and_string_literals(self):
         sql = """
         -- from analytics_prod.curated.fake
@@ -23,6 +27,10 @@ class RelationScannerTests(unittest.TestCase):
 
     def test_ignores_cte_reference(self):
         sql = "with customer_rows as (select 1 as id) select * from customer_rows"
+        self.assertEqual(find_hard_coded_relations(sql), [])
+
+    def test_ignores_subqueries_and_table_functions(self):
+        sql = "select * from (select 1) q, table(generator(rowcount => 2))"
         self.assertEqual(find_hard_coded_relations(sql), [])
 
     def test_does_not_flag_jinja_refs(self):
