@@ -6,16 +6,11 @@ models:
     columns:
       - name: opportunity_id
         description: One row per active Salesforce Opportunity.
-        data_tests:
+        tests:
           - not_null
           - unique
       - name: account_id
-        description: Related Account identifier.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_account')
-                field: account_id
+        description: Related Account identifier. It is nullable in Salesforce and may reference an Account excluded from the current-state dimension.
       - name: amount
         description: Opportunity amount in currency_code.
       - name: currency_code
