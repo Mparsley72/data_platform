@@ -6,12 +6,12 @@ models:
     columns:
       - name: account_id
         description: Stable Salesforce Account identifier.
-        data_tests:
+        tests:
           - not_null
           - unique
       - name: account_name
         description: Account display name.
       - name: is_deleted
         description: Fivetran deletion marker normalized to a non-null boolean.
-        data_tests:
+        tests:
           - not_null
