@@ -2,11 +2,11 @@
 
 A Snowflake-first analytics engineering platform built around dbt, Terraform, and Fivetran.
 
-This repository is an engineering implementation and reference. It must distinguish source contracts, executable configuration, and verified runtime behavior. Do not describe infrastructure as deployed or pipelines as running unless those outcomes have been observed.
+This repository is an engineering reference implementation. Files should be clean, internally consistent, and as close to executable as practical. Clearly distinguish documented assumptions from verified runtime behavior. Do not describe infrastructure as deployed or pipelines as running unless those outcomes have been observed.
 
 ## Repository layout
 
-- `analytics/`: the dbt project. All dbt project code and configuration belongs here.
+- `analytics/`: the dbt project, including model SQL, source contracts, tests, and local profile example.
 - `terraform/`: infrastructure definitions, separated by platform.
 - `docs/`: architecture decisions, design notes, and operational guidance.
 - `scripts/`: repository-level engineering utilities.
@@ -24,8 +24,14 @@ This repository is an engineering implementation and reference. It must distingu
 - Keep tests focused on meaningful data contracts, especially key uniqueness and nullability.
 - Feature branches use `feature/<short-description>`; changes flow through `stage` before `main`.
 
-## Current implementation status
+## Reference implementation
 
-The repository foundation and architecture documentation are being established. Terraform resources are not applied, no Snowflake account is provisioned, and no Fivetran connector is syncing data yet. Credentials and environment-specific identifiers must be supplied outside the repository.
+The first end-to-end example is a Salesforce CRM pipeline covering Account, Contact, and Opportunity source contracts, staging models, an intermediate enrichment, a curated account dimension and opportunity fact, and a currency-aware opportunity pipeline mart. See [Salesforce example pipeline](docs/architecture/salesforce-example-pipeline.md).
+
+These source definitions are explicit assumptions for an example, not claims about an existing Salesforce org or Fivetran connector.
+
+## Runtime status
+
+No Snowflake resources have been provisioned or applied, no Fivetran connector is configured or syncing, and no dbt Cloud project or job is deployed. The Terraform and dbt artifacts are maintained as a reference architecture and can be validated locally without live service connections.
 
 See [Repository Structure](docs/architecture/repository-structure.md) and the [Architecture Decision Records](docs/decisions/).
