@@ -3,29 +3,63 @@ version: 2
 sources:
   - name: rna
     description: >
-      Illustrative RNA source contract for customer and identity data. Table
-      names, columns, key semantics, and deletion behavior must be verified
-      against actual RNA extracts before connector configuration.
+      Illustrative RNA source contract. RNA's party entities are represented
+      separately as PERSON and ORG; the unified customer reference is built
+      downstream in dbt. Table names, columns, key semantics, and deletion
+      behavior must be verified against actual RNA extracts before deployment.
     database: "{{ env_var('DBT_RAW_DATABASE', 'RAW') }}"
     schema: rna
     tables:
-      - name: customer
-        description: Customer master containing individuals and organizations.
+      - name: person
+        description: Natural-person party records.
         columns:
-          - name: customer_id
-            description: Stable RNA customer identifier.
-          - name: customer_type
-            description: Customer classification such as PERSON or ORGANIZATION.
-          - name: customer_status
-            description: Banking relationship status defined by RNA.
-          - name: legal_name
-            description: Legal customer name; apply appropriate access controls.
-          - name: display_name
-            description: Preferred customer display name.
+          - name: person_id
+            description: Stable RNA identifier for the person entity.
+          - name: first_name
+            description: Person's first or given name.
+          - name: middle_name
+            description: Person's middle name or initial.
+          - name: last_name
+            description: Person's family name.
+          - name: preferred_name
+            description: Preferred or commonly used name.
+          - name: email_address
+            description: Person contact information; apply appropriate access controls.
+          - name: phone_number
+            description: Person contact information; apply appropriate access controls.
+          - name: status
+            description: Source person status; customer eligibility semantics require validation.
           - name: created_at
-            description: Customer creation timestamp.
+            description: Source record creation timestamp.
           - name: updated_at
-            description: Most recent customer update timestamp.
+            description: Most recent source record update timestamp.
+          - name: is_deleted
+            description: Source deletion indicator, if provided.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker, if present.
+          - name: _fivetran_synced
+            description: Fivetran synchronization timestamp, if present.
+      - name: org
+        description: Organization party records.
+        columns:
+          - name: org_id
+            description: Stable RNA identifier for the organization entity.
+          - name: legal_name
+            description: Registered or legal organization name.
+          - name: doing_business_as_name
+            description: Organization's trade or display name, if provided.
+          - name: org_type
+            description: RNA organization classification, subject to source validation.
+          - name: email_address
+            description: Organization contact information; apply appropriate access controls.
+          - name: phone_number
+            description: Organization contact information; apply appropriate access controls.
+          - name: status
+            description: Source organization status; customer eligibility semantics require validation.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source record update timestamp.
           - name: is_deleted
             description: Source deletion indicator, if provided.
           - name: _fivetran_deleted
@@ -38,11 +72,11 @@ sources:
           - name: source_system
             description: Source system identifier, such as SALESFORCE or RNA.
           - name: source_record_type
-            description: Source entity type, such as ACCOUNT, CONTACT, or CUSTOMER.
+            description: Entity type such as ACCOUNT, CONTACT, PERSON, or ORG.
           - name: source_record_id
-            description: Primary key of the source record.
+            description: Primary key of the source entity record.
           - name: rna_customer_id
-            description: RNA customer identifier when established.
+            description: Namespaced key from ref_rna_customers, such as PERSON:123 or ORG:456.
           - name: party_id
             description: Stable enterprise party identifier assigned through stewardship.
           - name: match_method
