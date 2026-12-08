@@ -6,7 +6,7 @@ models:
     columns:
       - name: opportunity_id
         description: Stable Salesforce Opportunity identifier.
-        data_tests:
+        tests:
           - not_null
           - unique
       - name: account_id
@@ -17,5 +17,5 @@ models:
         description: ISO currency code where supplied by Salesforce.
       - name: is_deleted
         description: Fivetran deletion marker normalized to a non-null boolean.
-        data_tests:
+        tests:
           - not_null
