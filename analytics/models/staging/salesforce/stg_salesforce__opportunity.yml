@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_salesforce__opportunity
+    description: Cleaned Salesforce Opportunity records. Amounts remain in source currency; no currency conversion is implied.
+    columns:
+      - name: opportunity_id
+        description: Stable Salesforce Opportunity identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Related Salesforce Account identifier.
+      - name: amount
+        description: Opportunity amount in the record currency.
+      - name: currency_code
+        description: ISO currency code where supplied by Salesforce.
+      - name: is_deleted
+        description: Fivetran deletion marker normalized to a non-null boolean.
+        data_tests:
+          - not_null
