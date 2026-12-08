@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_rna__org
+    description: >
+      Standardized RNA organization entity. Source columns are an illustrative
+      contract and must be reconciled to the actual RNA extract.
+    columns:
+      - name: org_id
+        description: Source-system identifier for the organization record.
+        tests:
+          - not_null
+          - unique
+      - name: legal_name
+        description: Registered or legal organization name.
+      - name: org_type
+        description: RNA organization classification, subject to source validation.
+      - name: status
+        description: Source organization status; customer eligibility semantics require validation.
+      - name: is_deleted
+        description: Normalized source deletion indicator.
+        tests:
+          - not_null
+      - name: fivetran_is_deleted
+        description: Normalized Fivetran deletion marker.
+        tests:
+          - not_null
