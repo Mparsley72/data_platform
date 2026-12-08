@@ -5,6 +5,6 @@ models:
     description: Current, non-deleted Salesforce Accounts. This is a source-system dimension, not a conformed party dimension.
     columns:
       - name: account_id
-        data_tests:
+        tests:
           - not_null
           - unique
