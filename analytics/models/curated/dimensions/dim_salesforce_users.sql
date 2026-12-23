@@ -1,3 +1,5 @@
+{{ configure_dynamic_table('30 minutes') }}
+
 -- Deactivated and deleted users stay in the dimension so historical records
 -- keep a resolvable owner.
 select

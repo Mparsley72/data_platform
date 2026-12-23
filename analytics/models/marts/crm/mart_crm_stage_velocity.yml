@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: mart_crm_stage_velocity
+    description: >
+      How long opportunities spend in each sales stage, as a Snowflake Dynamic
+      Table. Grain is one row per stage and currency. An opportunity that
+      re-enters a stage counts once per entry.
+    columns:
+      - name: opportunity_stage
+        data_tests:
+          - not_null
+      - name: average_days_in_stage
+        description: Average over completed stays. Opportunities still in the stage are excluded.
+      - name: currently_in_stage_count
+        description: Entries that have not moved on. Includes closed stages, which are never exited.

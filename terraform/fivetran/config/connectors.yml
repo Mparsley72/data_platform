@@ -1,0 +1,40 @@
+# What each connector replicates and how often. ../connectors.tf applies it.
+# Connections and credentials are in ../rna.tf and ../salesforce.tf.
+#
+# schema_changes   BLOCK_ALL holds new tables and columns for review.
+#                  ALLOW_COLUMNS accepts new columns on the tables listed here.
+# blocked_columns  Never replicated.
+#
+# Tables must match the dbt sources in analytics/models/staging.
+
+connectors:
+  rna:
+    sync_minutes: 15
+    # For a core banking system, an unreviewed column is more likely to be
+    # sensitive than useful.
+    schema_changes: BLOCK_ALL
+    schemas:
+      dbo:
+        person:
+          blocked_columns: [tax_identifier, date_of_birth]
+        org:
+          blocked_columns: [tax_identifier]
+        account: {}
+        account_party_role: {}
+        account_transaction: {}
+        loan: {}
+        product: {}
+        branch: {}
+        customer_identity_crosswalk: {}
+
+  salesforce:
+    sync_minutes: 15
+    schema_changes: ALLOW_COLUMNS
+    schemas:
+      salesforce:
+        account: {}
+        contact: {}
+        lead: {}
+        opportunity: {}
+        opportunity_history: {}
+        user: {}

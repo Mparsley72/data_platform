@@ -1,0 +1,20 @@
+# Machine identities. Public keys come from var.service_user_public_keys, and
+# allowed IP ranges from var.platform_ip_ranges for the user's platform.
+
+service_users:
+  DBT_CLOUD_UAT:
+    platform: dbt_cloud
+    role: ANALYTICS_DBT_UAT
+    warehouse: ANALYTICS_SMALL_WH
+  DBT_CLOUD_TEST:
+    platform: dbt_cloud
+    role: ANALYTICS_DBT_TEST
+    warehouse: ANALYTICS_SMALL_WH
+  DBT_CLOUD_PROD:
+    platform: dbt_cloud
+    role: ANALYTICS_DBT_PROD
+    warehouse: ANALYTICS_SMALL_WH
+  FIVETRAN:
+    platform: fivetran
+    role: FIVETRAN_INGEST_ROLE
+    warehouse: FIVETRAN_INGEST_WH

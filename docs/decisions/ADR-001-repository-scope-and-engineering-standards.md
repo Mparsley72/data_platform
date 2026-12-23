@@ -202,9 +202,11 @@ These amendments are the current working standard for the conceptual example. Th
 | Incremental models | `tr_account_calculate_daily_balances`, `fct_account_transactions`, `fct_loan_daily_positions`; ADR-007 |
 | Snapshots | `analytics/snapshots/` |
 | Semantic Views | `semantic_crm_opportunity_pipeline`, `semantic_deposits_daily_balances` |
-| Dynamic Tables | `mart_crm_opportunity_pipeline`, `mart_deposits_daily_balances_by_branch`; ADR-008 |
+| Dynamic Tables | Salesforce facts, dimensions, and marts; ADR-010 |
 | Model contracts | `fct_account_transactions`, `mart_customer_relationship_summary` |
 | Credential-free CI | `.github/workflows/ci.yml` |
-| State-aware CI | `terraform/dbt_cloud/jobs.tf`; ADR-008 |
+| State-aware CI | `terraform/dbt_cloud/config/jobs.yml`; ADR-008 |
 
 The banking domain now covers accounts, transactions, and loans. The original scope stopped at customers.
+
+`ANALYTICS_UAT` replaces `ANALYTICS_CI` for pull-request validation. ADR-010 has the current environment list.

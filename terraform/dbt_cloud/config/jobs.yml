@@ -1,0 +1,70 @@
+# dbt Cloud jobs. ../jobs.tf turns each entry into a job.
+#
+# environment  Key in environments.yml. Also sets the dbt target.
+# trigger      pull_request, merge, or schedule. A schedule needs a cron in UTC.
+# defer_to     Optional. Environment whose state the job compares with.
+# steps        A failed step stops the job.
+
+jobs:
+  # --- CI: is the change safe to merge? ---
+
+  uat_pull_request:
+    name: UAT pull request
+    description: Empty build of modified models in an isolated schema, then their unit tests.
+    environment: UAT
+    trigger: pull_request
+    defer_to: PROD
+    threads: 8
+    steps:
+      # Unit tests that mock `this` need the incremental table to exist, so they
+      # run after the build instead of within it.
+      - dbt build --select state:modified+ --empty --exclude-resource-type unit_test
+      - dbt test --select state:modified+,test_type:unit
+
+  test_stage_build:
+    name: Test stage build
+    description: Full build and data tests after a merge to stage.
+    environment: TEST
+    trigger: merge
+    threads: 8
+    steps:
+      - dbt build --exclude-resource-type unit_test
+
+  # --- CD: release what changed ---
+
+  production_deploy:
+    name: Production deploy
+    description: Builds modified models and their children after a merge to main.
+    environment: PROD
+    trigger: merge
+    defer_to: PROD
+    threads: 8
+    generate_docs: true
+    steps:
+      - dbt build --select state:modified+ --exclude-resource-type unit_test
+
+  # --- Schedules ---
+
+  production_rna_daily:
+    name: Production RNA daily
+    description: Snapshots, builds, and tests everything that depends on RNA.
+    environment: PROD
+    trigger: schedule
+    # 05:00 or 06:00 Central, depending on daylight saving.
+    cron: "0 11 * * *"
+    threads: 8
+    steps:
+      # Stops here when RNA is stale, so old balances are never published as today's.
+      - dbt source freshness --select source:rna
+      - dbt build --selector rna_daily --exclude-resource-type unit_test
+
+  production_dynamic_table_checks:
+    name: Production Dynamic Table checks
+    description: Salesforce freshness and data tests on Dynamic Tables. Never triggers a refresh.
+    environment: PROD
+    trigger: schedule
+    cron: "30 */4 * * *"
+    threads: 4
+    steps:
+      - dbt source freshness --select source:salesforce
+      - dbt test --selector dynamic_tables

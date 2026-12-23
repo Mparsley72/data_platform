@@ -1,0 +1,30 @@
+# Settings on tables that Fivetran creates. Applied once raw_tables_loaded is true.
+
+# Sources of the Salesforce Dynamic Tables. Snowflake turns change tracking on by
+# itself only when the Dynamic Table's owner also owns the source, and here
+# Fivetran does (ADR-010).
+change_tracking:
+  - SALESFORCE.ACCOUNT
+  - SALESFORCE.OPPORTUNITY
+  - SALESFORCE.OPPORTUNITY_HISTORY
+  - SALESFORCE.USER
+
+# PII classification (ADR-009). Keys are the allowed values of the PII tag.
+pii_columns:
+  NAME:
+    - RNA_DBO.PERSON.FIRST_NAME
+    - RNA_DBO.PERSON.MIDDLE_NAME
+    - RNA_DBO.PERSON.LAST_NAME
+    - RNA_DBO.PERSON.PREFERRED_NAME
+    - SALESFORCE.CONTACT.FIRST_NAME
+    - SALESFORCE.CONTACT.LAST_NAME
+  EMAIL:
+    - RNA_DBO.PERSON.EMAIL_ADDRESS
+    - RNA_DBO.ORG.EMAIL_ADDRESS
+    - SALESFORCE.CONTACT.EMAIL
+    - SALESFORCE.LEAD.EMAIL
+  PHONE:
+    - RNA_DBO.PERSON.PHONE_NUMBER
+    - RNA_DBO.ORG.PHONE_NUMBER
+  ACCOUNT_NUMBER:
+    - RNA_DBO.ACCOUNT.ACCOUNT_NUMBER

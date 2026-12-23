@@ -8,7 +8,7 @@ dbt Core 1.12 or later on Snowflake.
 |---|---|---|---|
 | `staging` | One model per source table: renaming, casting, deletion flags | `stg_` | View |
 | `intermediate` | Reusable logic, reference data, and mappings | `tr_`, `ref_`, `map_` | View |
-| `curated` | Conformed dimensions, facts, and one deliberate OBT | `dim_`, `fct_`, `obt_` | Table |
+| `curated` | Conformed dimensions, facts, and one deliberate OBT | `dim_`, `fct_`, `obt_` | Table; Dynamic Table for Salesforce |
 | `marts` | Data products for a business domain | `mart_`, `semantic_` | Table or Dynamic Table |
 | `integrations` | Outbound contracts for other systems | `<destination>__` | Table |
 
@@ -20,7 +20,7 @@ Each model has a properties file with the same name. CI enforces both rules.
 |---|---|
 | `dbt_project.yml` | Layer defaults |
 | `vars.yml` | Business thresholds and runtime values, such as the dormancy period |
-| `selectors.yml` | Named selections, including the hourly production build |
+| `selectors.yml` | Named selections, including the daily RNA build |
 | `profiles.yml.example` | Connection template |
 
 ## Running it

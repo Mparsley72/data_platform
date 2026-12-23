@@ -8,6 +8,7 @@ analytics/logs/
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars
 crash.log
 
 # Local credentials and environment

@@ -5,5 +5,5 @@ output "project_id" {
 
 output "production_environment_id" {
   description = "Environment whose state pull request builds defer to."
-  value       = dbtcloud_environment.deployment["prod"].environment_id
+  value       = dbtcloud_environment.deployment["PROD"].environment_id
 }

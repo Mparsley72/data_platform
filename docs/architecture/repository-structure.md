@@ -19,9 +19,9 @@ data_platform/
 │   ├── tests/
 │   └── analyses/
 ├── terraform/
-│   ├── snowflake/              # includes modules/dbt_environment
-│   ├── fivetran/
-│   └── dbt_cloud/
+│   ├── snowflake/              # config/, modules/, tests/
+│   ├── fivetran/               # config/, tests/
+│   └── dbt_cloud/              # config/, tests/
 ├── scripts/ci/                 # convention checks and their tests
 ├── docs/
 │   ├── architecture/
@@ -63,7 +63,7 @@ Organized by destination system. Integration models are outbound contracts, not 
 
 ## Terraform boundary
 
-Terraform is a peer project to analytics. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`, each with its own state. Add a module only where there is a real reuse boundary, such as the four dbt environments.
+Terraform is a peer project to analytics. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`, each with its own state. Define what exists in `config/*.yml` and keep the logic in `.tf`. Add a module only where there is a real reuse boundary, such as databases, warehouses, and roles.
 
 ## Git promotion
 

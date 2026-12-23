@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars, which Git ignores. Values are placeholders.
+service_user_public_keys = {
+  DBT_CLOUD_UAT  = "MIIB..."
+  DBT_CLOUD_TEST = "MIIB..."
+  DBT_CLOUD_PROD = "MIIB..."
+  FIVETRAN       = "MIIB..."
+}
+
+# Use the ranges each vendor publishes for your region.
+platform_ip_ranges = {
+  dbt_cloud = ["192.0.2.0/28"]
+  fivetran  = ["198.51.100.0/29"]
+}
+
+alert_recipients = ["data-platform@example.com"]

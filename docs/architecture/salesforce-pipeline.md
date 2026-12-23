@@ -11,13 +11,23 @@ flowchart LR
     enrich --> stage[fct_opportunity_stage_history]
     dur --> stage
     fct --> pipe[mart_crm_opportunity_pipeline]
+    stage --> vel[mart_crm_stage_velocity]
     fct --> sem[semantic_crm_opportunity_pipeline]
     dimacc --> sem
     fct --> acq[mart_crm_customer_acquisition]
     lead[stg lead] --> acq
     dimuser --> acq
     map[map_party_source_identity] --> acq
+
+    classDef dynamic stroke-width:3px
+    class dimacc,dimuser,fct,stage,pipe,vel dynamic
 ```
+
+Thick borders mark Dynamic Tables.
+
+## Refresh
+
+In production, Snowflake keeps the facts and dimensions within 30 minutes of the source and the marts within an hour. No dbt schedule is involved. `mart_crm_customer_acquisition` needs RNA data, so it is built by the daily RNA job. ADR-010 explains the split.
 
 ## Currency
 

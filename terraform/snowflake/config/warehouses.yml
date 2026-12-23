@@ -1,0 +1,34 @@
+# Warehouses. Sizing policy: ADR-004. Small is the dbt default; a model opts in
+# to medium with the snowflake_warehouse config.
+#
+# monitored                  Counts toward the monthly credit limit. Default true.
+# max_clusters               Scale-out limit. Default 1.
+# statement_timeout_seconds  Default 3600.
+
+warehouses:
+  ANALYTICS_SMALL_WH:
+    size: SMALL
+    comment: Default compute for dbt.
+
+  ANALYTICS_MEDIUM_WH:
+    size: MEDIUM
+    comment: dbt models with a documented need for more compute.
+
+  # Separate from dbt so refreshes neither queue behind the daily build nor hide
+  # in its cost.
+  DYNAMIC_TABLE_WH:
+    size: XSMALL
+    comment: Scheduled Dynamic Table refreshes in production.
+
+  REPORTING_WH:
+    size: XSMALL
+    comment: Consumer queries against production marts.
+    max_clusters: 3
+    statement_timeout_seconds: 600
+
+  # Unmonitored on purpose: suspending ingestion would make every downstream
+  # dataset stale to save the smallest warehouse on the account.
+  FIVETRAN_INGEST_WH:
+    size: XSMALL
+    comment: Ingestion.
+    monitored: false
