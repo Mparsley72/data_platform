@@ -37,6 +37,26 @@ class RelationScannerTests(unittest.TestCase):
         sql = "select * from {{ ref('dim_customers') }} join {{ source('crm', 'account') }} using (id)"
         self.assertEqual(find_hard_coded_relations(sql), [])
 
+    def test_ignores_prose_and_apostrophes_in_jinja_comments(self):
+        sql = "{#- Rebuilds from the account's first day. -#}\nselect * from {{ ref('dim_dates') }}"
+        self.assertEqual(find_hard_coded_relations(sql), [])
+
+    def test_recognizes_ctes_that_follow_jinja_blocks(self):
+        sql = """
+        with a as (select 1 as id),
+        {% if is_incremental() %}
+        b as (select * from a),
+        {% endif %}
+        {# note #}
+        c as (select * from a)
+        select * from c join b using (id)
+        """
+        self.assertEqual(find_hard_coded_relations(sql), [])
+
+    def test_reports_the_right_line_inside_a_jinja_block(self):
+        sql = "select 1\n{% if is_incremental() %}\nunion all select id from raw.crm.lead\n{% endif %}"
+        self.assertEqual(find_hard_coded_relations(sql), [(3, "raw.crm.lead")])
+
 
 if __name__ == "__main__":
     unittest.main()

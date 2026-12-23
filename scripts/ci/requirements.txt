@@ -1,0 +1,4 @@
+dbt-core==1.12.8
+dbt-snowflake==1.12.6
+PyYAML==6.0.3
+sqlfluff==4.6.1
