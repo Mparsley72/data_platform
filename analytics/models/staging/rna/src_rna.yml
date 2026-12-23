@@ -1,0 +1,279 @@
+version: 2
+
+sources:
+  - name: rna
+    description: >
+      RNA core banking system, replicated from SQL Server by Fivetran every 15
+      minutes. The connector's schema prefix (rna) and source schema (dbo)
+      produce the rna_dbo landing schema.
+    database: "{{ env_var('DBT_RAW_DATABASE', 'RAW') }}"
+    schema: rna_dbo
+    config:
+      loaded_at_field: _fivetran_synced
+      freshness:
+        warn_after: {count: 1, period: hour}
+        error_after: {count: 6, period: hour}
+    tables:
+      - name: person
+        description: Natural-person party records.
+        columns:
+          - name: person_id
+            description: RNA identifier for the person.
+          - name: first_name
+            description: Given name.
+          - name: middle_name
+            description: Middle name or initial.
+          - name: last_name
+            description: Family name.
+          - name: preferred_name
+            description: Preferred or commonly used name.
+          - name: email_address
+            description: Contact email.
+          - name: phone_number
+            description: Contact phone number.
+          - name: status
+            description: Party status in RNA.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: org
+        description: Organization party records, including dealerships and merchants.
+        columns:
+          - name: org_id
+            description: RNA identifier for the organization.
+          - name: legal_name
+            description: Registered legal name.
+          - name: doing_business_as_name
+            description: Trade name, when different from the legal name.
+          - name: org_type
+            description: RNA organization classification, such as DEALER or MERCHANT.
+          - name: email_address
+            description: Contact email.
+          - name: phone_number
+            description: Contact phone number.
+          - name: status
+            description: Party status in RNA.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: account
+        description: Financial accounts of every product family.
+        columns:
+          - name: account_id
+            description: RNA identifier for the financial account.
+          - name: account_number
+            description: Customer-facing account number.
+          - name: product_id
+            description: Product the account was opened under.
+          - name: branch_id
+            description: Owning branch.
+          - name: status
+            description: Account status, such as ACTIVE or CLOSED.
+          - name: currency_code
+            description: ISO currency of the account.
+          - name: open_date
+            description: Date the account was opened.
+          - name: close_date
+            description: Date the account was closed; null while open.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: account_party_role
+        description: Relationships between accounts and the parties that own or service them.
+        columns:
+          - name: account_party_role_id
+            description: RNA identifier for the role assignment.
+          - name: account_id
+            description: Financial account.
+          - name: party_type
+            description: Whether party_id refers to PERSON or ORG.
+          - name: party_id
+            description: person_id or org_id, depending on party_type.
+          - name: role_code
+            description: PRIMARY, JOINT, GUARANTOR, SIGNER, or BENEFICIARY.
+          - name: effective_from
+            description: Inclusive start of the role.
+          - name: effective_to
+            description: Exclusive end of the role; null while active.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: account_transaction
+        description: Posted monetary transactions. The largest table in the contract.
+        columns:
+          - name: transaction_id
+            description: RNA identifier for the transaction.
+          - name: account_id
+            description: Account the transaction posted to.
+          - name: transaction_type_code
+            description: RNA transaction type code.
+          - name: debit_credit_code
+            description: "D for debit or C for credit, from the account holder's perspective."
+          - name: amount
+            description: Unsigned transaction amount.
+          - name: channel_code
+            description: Channel that originated the transaction.
+          - name: effective_date
+            description: Date the transaction affects the balance. Can precede posted_at.
+          - name: posted_at
+            description: Timestamp the transaction posted.
+          - name: reversal_of_transaction_id
+            description: Original transaction, when this row reverses it.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: loan
+        description: Current loan servicing state, one row per loan account.
+        columns:
+          - name: account_id
+            description: Financial account of the loan.
+          - name: dealer_org_id
+            description: Originating dealership for indirect loans.
+          - name: original_principal
+            description: Principal at origination.
+          - name: current_principal
+            description: Outstanding principal.
+          - name: interest_rate
+            description: Annual rate as a fraction, such as 0.0675.
+          - name: origination_date
+            description: Origination date.
+          - name: maturity_date
+            description: Contractual maturity date.
+          - name: next_due_date
+            description: Oldest unpaid installment due date.
+          - name: past_due_amount
+            description: Amount currently past due.
+          - name: is_non_accrual
+            description: Whether interest accrual has stopped.
+          - name: charge_off_date
+            description: Charge-off date, when applicable.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: product
+        description: Product catalog.
+        config:
+          freshness: null
+        columns:
+          - name: product_id
+            description: RNA identifier for the product.
+          - name: product_code
+            description: Short product code.
+          - name: product_name
+            description: Product name.
+          - name: product_family
+            description: DEPOSIT or LOAN.
+          - name: product_type
+            description: Product type, such as CHECKING, SAVINGS, or AUTO_INDIRECT.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: branch
+        description: Branch directory.
+        config:
+          freshness: null
+        columns:
+          - name: branch_id
+            description: RNA identifier for the branch.
+          - name: branch_code
+            description: Short branch code.
+          - name: branch_name
+            description: Branch name.
+          - name: city
+            description: City.
+          - name: state_code
+            description: Two-letter state code.
+          - name: region_name
+            description: Internal reporting region.
+          - name: open_date
+            description: Date the branch opened.
+          - name: close_date
+            description: Date the branch closed; null while open.
+          - name: created_at
+            description: Source record creation timestamp.
+          - name: updated_at
+            description: Most recent source update timestamp.
+          - name: is_deleted
+            description: Source-system deletion indicator.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.
+      - name: customer_identity_crosswalk
+        description: Stewarded crosswalk from source records to enterprise parties. Maintained outside dbt.
+        config:
+          freshness: null
+        columns:
+          - name: source_system
+            description: SALESFORCE or RNA.
+          - name: source_record_type
+            description: ACCOUNT, CONTACT, PERSON, or ORG.
+          - name: source_record_id
+            description: Primary key of the source record.
+          - name: rna_customer_id
+            description: "Namespaced key from ref_rna_customers, such as \"PERSON:123\"."
+          - name: party_id
+            description: Enterprise party identifier assigned by stewardship.
+          - name: match_method
+            description: Method used to establish the match.
+          - name: match_status
+            description: Review state. Only APPROVED mappings are used downstream.
+          - name: effective_from
+            description: Inclusive start of the mapping.
+          - name: effective_to
+            description: Exclusive end of the mapping; null while open.
+          - name: reviewed_by
+            description: Steward or process that approved the mapping.
+          - name: _fivetran_deleted
+            description: Fivetran soft-delete marker.
+          - name: _fivetran_synced
+            description: Timestamp of the last Fivetran sync of the row.

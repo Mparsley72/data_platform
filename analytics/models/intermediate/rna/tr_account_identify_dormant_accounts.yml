@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: tr_account_identify_dormant_accounts
+    description: >
+      Dormancy status of open deposit accounts. Grain is one row per open
+      deposit account. Only customer-initiated, unreversed transactions reset
+      the clock; interest, fees, and automated credits do not.
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+          - unique
+      - name: days_inactive
+        description: Days since the last customer activity, or since opening when there has been none.
+        data_tests:
+          - not_null
+      - name: is_dormant
+        description: True when days_inactive reaches the dormancy_threshold_days var.
+
+unit_tests:
+  - name: dormancy_ignores_activity_the_customer_did_not_initiate
+    model: tr_account_identify_dormant_accounts
+    overrides:
+      vars:
+        as_of_date: "2026-01-01"
+        dormancy_threshold_days: 365
+    given:
+      - input: ref('ref_rna_accounts')
+        rows:
+          - {account_id: interest_only, product_family: DEPOSIT, is_open: true, open_date: "2024-01-01"}
+          - {account_id: active, product_family: DEPOSIT, is_open: true, open_date: "2024-01-01"}
+          - {account_id: at_threshold, product_family: DEPOSIT, is_open: true, open_date: "2024-01-01"}
+          - {account_id: closed, product_family: DEPOSIT, is_open: false, open_date: "2024-01-01"}
+      - input: ref('tr_account_transaction_classify')
+        rows:
+          - {account_id: interest_only, is_customer_initiated: false, is_reversed: false, effective_date: "2025-12-31"}
+          - {account_id: active, is_customer_initiated: true, is_reversed: false, effective_date: "2025-12-31"}
+          - {account_id: at_threshold, is_customer_initiated: true, is_reversed: false, effective_date: "2025-01-01"}
+          - {account_id: at_threshold, is_customer_initiated: true, is_reversed: true, effective_date: "2025-12-01"}
+    expect:
+      rows:
+        - {account_id: interest_only, last_customer_activity_date: null, days_inactive: 731, is_dormant: true}
+        - {account_id: active, last_customer_activity_date: "2025-12-31", days_inactive: 1, is_dormant: false}
+        - {account_id: at_threshold, last_customer_activity_date: "2025-01-01", days_inactive: 365, is_dormant: true}

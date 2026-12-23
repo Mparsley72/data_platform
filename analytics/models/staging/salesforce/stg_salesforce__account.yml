@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_salesforce__account
+    description: >
+      Salesforce Account records, one row per Account. These are CRM organizations, not bank accounts.
+    columns:
+      - name: account_id
+        description: Salesforce Account ID.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_name
+        description: Account name.
+      - name: parent_account_id
+        description: Parent Account, when present.
+      - name: account_type
+        description: Salesforce account type.
+      - name: industry
+        description: Salesforce industry.
+      - name: owner_id
+        description: Owning Salesforce user.
+      - name: created_at
+        description: Salesforce creation timestamp.
+      - name: updated_at
+        description: Salesforce modification timestamp.
+      - name: is_deleted
+        description: True when the record was deleted in the source.
+        data_tests:
+          - not_null

@@ -1,0 +1,15 @@
+# Placeholder profile for CI steps that parse or lint without a warehouse.
+# Contains no credentials and cannot connect to an account.
+data_platform:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: ci-placeholder
+      user: ci-placeholder
+      password: ci-placeholder
+      role: ANALYTICS_DBT_CI
+      warehouse: ANALYTICS_SMALL_WH
+      database: ANALYTICS_CI
+      schema: DBT_DEFAULT
+      threads: 4

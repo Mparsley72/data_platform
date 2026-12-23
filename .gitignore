@@ -1,0 +1,23 @@
+# dbt
+analytics/target/
+analytics/dbt_packages/
+analytics/logs/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+profiles.yml
+!.github/dbt/profiles.yml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

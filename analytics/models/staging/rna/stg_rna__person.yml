@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_rna__person
+    description: >
+      Standardized RNA person entity, one row per person.
+    columns:
+      - name: person_id
+        description: RNA identifier for the person.
+        data_tests:
+          - not_null
+          - unique
+      - name: first_name
+        description: Given name.
+        config:
+          meta:
+            pii: NAME
+      - name: middle_name
+        description: Middle name or initial.
+        config:
+          meta:
+            pii: NAME
+      - name: last_name
+        description: Family name.
+        config:
+          meta:
+            pii: NAME
+      - name: preferred_name
+        description: Preferred or commonly used name.
+        config:
+          meta:
+            pii: NAME
+      - name: email_address
+        description: Contact email.
+        config:
+          meta:
+            pii: EMAIL
+      - name: phone_number
+        description: Contact phone number.
+        config:
+          meta:
+            pii: PHONE
+      - name: status
+        description: Party status in RNA.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

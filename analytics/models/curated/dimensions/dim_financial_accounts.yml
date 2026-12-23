@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_financial_accounts
+    description: >
+      Current RNA financial accounts, one row per account, with product
+      attributes and the primary owner. Joint owners and other roles are in
+      map_account_customers.
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+          - unique
+      - name: primary_customer_id
+        description: Primary owner. Null when RNA has no active owner role for the account.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: branch_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_branches')
+                field: branch_id

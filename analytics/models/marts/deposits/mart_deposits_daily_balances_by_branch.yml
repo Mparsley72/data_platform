@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: mart_deposits_daily_balances_by_branch
+    description: >
+      Daily deposit totals by branch, product type, and currency, as a
+      Snowflake Dynamic Table. Intended for branch and treasury reporting.
+      Balances are semi-additive across balance_date.
+    columns:
+      - name: balance_date
+        data_tests:
+          - not_null
+      - name: total_ending_balance
+        description: Sum of end-of-day balances, net of overdrawn accounts.
+      - name: overdrawn_account_count
+        description: Accounts that ended the day below zero.

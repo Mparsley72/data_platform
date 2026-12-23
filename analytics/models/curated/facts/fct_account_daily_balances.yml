@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: fct_account_daily_balances
+    description: >
+      Periodic snapshot of deposit balances. Grain is one row per deposit
+      account per day. Balances are semi-additive: sum them across accounts,
+      never across days. Branch and product are the account's current values.
+      Key tests live on tr_account_calculate_daily_balances.
+    columns:
+      - name: account_id
+      - name: balance_date
+      - name: ending_balance
+        description: End-of-day balance in currency_code.

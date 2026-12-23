@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: fct_account_transactions
+    description: >
+      Posted account transactions. Grain is one row per transaction.
+      Incremental on last_changed_at; rows deleted in RNA are removed by a
+      post-hook. Full-refresh after changing map_transaction_type_category.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: transaction_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+          - unique
+      - name: account_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: transaction_type_code
+        data_type: varchar
+      - name: transaction_category
+        data_type: varchar
+      - name: channel_code
+        data_type: varchar
+      - name: amount
+        description: Unsigned transaction amount.
+        data_type: number(18, 2)
+      - name: signed_amount
+        description: Positive for credits and negative for debits, from the account holder's perspective.
+        data_type: number(18, 2)
+      - name: is_customer_initiated
+        data_type: boolean
+      - name: is_reversal
+        data_type: boolean
+      - name: is_reversed
+        data_type: boolean
+      - name: effective_date
+        data_type: date
+      - name: posted_at
+        data_type: timestamp_ntz
+      - name: last_changed_at
+        data_type: timestamp_ntz

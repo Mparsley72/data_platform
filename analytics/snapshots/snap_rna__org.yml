@@ -1,0 +1,22 @@
+version: 2
+
+snapshots:
+  - name: snap_rna__org
+    description: >
+      SCD Type 2 history of RNA organizations, detected by comparing tracked columns.
+    columns:
+      - name: org_id
+        description: Source key. Repeats once per observed version.
+        data_tests:
+          - not_null
+      - name: dbt_scd_id
+        description: Unique identifier of the snapshot version.
+        data_tests:
+          - not_null
+          - unique
+      - name: dbt_valid_from
+        description: Snapshot run that first observed the version.
+        data_tests:
+          - not_null
+      - name: dbt_valid_to
+        description: Exclusive end of the version; null for the current one.

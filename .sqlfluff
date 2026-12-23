@@ -1,0 +1,37 @@
+[sqlfluff]
+dialect = snowflake
+# The dbt templater needs a live connection. The Jinja templater lints the same
+# files without credentials; `dbt parse` covers what it cannot resolve (ADR-001).
+templater = jinja
+max_line_length = 120
+# RF02: flags correlated scalar subqueries that read only {{ this }}.
+# RF04: flags ordinary banking nouns such as "accounts" as Snowflake keywords.
+# ST06: columns follow the grain and reading order, not expression complexity.
+exclude_rules = RF02, RF04, ST06
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = true
+load_macros_from_path = analytics/macros
+library_path = .github/sqlfluff
+
+[sqlfluff:templater:jinja:macros]
+env_var = {% macro env_var(name, default='') %}{{ default }}{% endmacro %}
+
+[sqlfluff:indentation]
+implicit_indents = allow
+template_blocks_indent = false
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower

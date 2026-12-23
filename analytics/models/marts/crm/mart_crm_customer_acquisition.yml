@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: mart_crm_customer_acquisition
+    description: >
+      Follows each converted Salesforce lead to a booked RNA account. Grain is
+      one row per converted lead. Relies on the stewarded identity crosswalk,
+      so WON_UNMATCHED rows are the stewardship work queue.
+    columns:
+      - name: lead_id
+        data_tests:
+          - not_null
+          - unique
+      - name: first_account_open_date
+        description: First account the matched customer opened on or after the lead was created.
+      - name: acquisition_status
+        description: >
+          BOOKED, MATCHED_NO_NEW_ACCOUNT, WON_UNMATCHED (won in Salesforce with
+          no approved RNA match), or IN_PROGRESS.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BOOKED', 'MATCHED_NO_NEW_ACCOUNT', 'WON_UNMATCHED', 'IN_PROGRESS']

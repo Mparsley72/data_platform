@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_rna__org
+    description: >
+      Standardized RNA organization entity, one row per organization.
+    columns:
+      - name: org_id
+        description: RNA identifier for the organization.
+        data_tests:
+          - not_null
+          - unique
+      - name: legal_name
+        description: Registered legal name.
+      - name: doing_business_as_name
+        description: Trade name, when different from the legal name.
+      - name: org_type
+        description: RNA organization classification, such as DEALER or MERCHANT.
+      - name: email_address
+        description: Contact email.
+        config:
+          meta:
+            pii: EMAIL
+      - name: phone_number
+        description: Contact phone number.
+        config:
+          meta:
+            pii: PHONE
+      - name: status
+        description: Party status in RNA.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

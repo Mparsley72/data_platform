@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_rna__product
+    description: >
+      Product catalog, one row per product.
+    columns:
+      - name: product_id
+        description: RNA identifier for the product.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_code
+        description: Short product code.
+      - name: product_name
+        description: Product name.
+      - name: product_family
+        description: DEPOSIT or LOAN.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DEPOSIT', 'LOAN']
+      - name: product_type
+        description: Product type, such as CHECKING, SAVINGS, or AUTO_INDIRECT.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

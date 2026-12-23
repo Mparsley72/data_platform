@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: tr_opportunity_calculate_stage_durations
+    description: >
+      Stage entries and durations derived from Salesforce OpportunityHistory.
+      Grain is one row per opportunity stage entry; a stage that is re-entered
+      appears again.
+    columns:
+      - name: opportunity_history_id
+        description: History record that moved the opportunity into the stage.
+        data_tests:
+          - not_null
+          - unique
+      - name: exited_at
+        description: Entry time of the next stage; null for the current stage.
+      - name: days_in_stage
+        description: Days between entry and exit; null for the current stage.
+
+unit_tests:
+  - name: stage_durations_ignore_changes_that_keep_the_stage
+    model: tr_opportunity_calculate_stage_durations
+    given:
+      - input: ref('stg_salesforce__opportunity_history')
+        rows:
+          - {opportunity_history_id: h1, opportunity_id: o1, opportunity_stage: Prospecting, amount: 100, changed_at: "2026-01-01 00:00:00", is_deleted: false}
+          - {opportunity_history_id: h2, opportunity_id: o1, opportunity_stage: Prospecting, amount: 150, changed_at: "2026-01-04 00:00:00", is_deleted: false}
+          - {opportunity_history_id: h3, opportunity_id: o1, opportunity_stage: Negotiation, amount: 150, changed_at: "2026-01-11 00:00:00", is_deleted: false}
+    expect:
+      rows:
+        - {opportunity_history_id: h1, opportunity_stage: Prospecting, previous_stage: null, stage_sequence: 1, days_in_stage: 10}
+        - {opportunity_history_id: h3, opportunity_stage: Negotiation, previous_stage: Prospecting, stage_sequence: 2, days_in_stage: null}

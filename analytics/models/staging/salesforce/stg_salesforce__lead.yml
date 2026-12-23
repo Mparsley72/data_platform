@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_salesforce__lead
+    description: >
+      Salesforce Lead records, one row per Lead, with conversion references.
+    columns:
+      - name: lead_id
+        description: Salesforce Lead ID.
+        data_tests:
+          - not_null
+          - unique
+      - name: company_name
+        description: Company named on the lead.
+      - name: email
+        description: Email address.
+        config:
+          meta:
+            pii: EMAIL
+      - name: lead_source
+        description: Marketing or referral source.
+      - name: lead_status
+        description: Salesforce lead status.
+      - name: owner_id
+        description: Owning Salesforce user.
+      - name: is_converted
+        description: Whether the lead was converted.
+      - name: converted_date
+        description: Conversion date.
+      - name: converted_account_id
+        description: Account created or matched at conversion.
+      - name: converted_contact_id
+        description: Contact created or matched at conversion.
+      - name: converted_opportunity_id
+        description: Opportunity created at conversion, when requested.
+      - name: created_at
+        description: Salesforce creation timestamp.
+      - name: updated_at
+        description: Salesforce modification timestamp.
+      - name: is_deleted
+        description: True when the record was deleted in the source.
+        data_tests:
+          - not_null

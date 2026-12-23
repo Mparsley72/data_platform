@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: semantic_deposits_daily_balances
+    description: >
+      Snowflake Semantic View over daily deposit balances. total_balance is
+      declared non-additive over the date, so a monthly query returns the
+      closing balance instead of the sum of thirty daily balances.

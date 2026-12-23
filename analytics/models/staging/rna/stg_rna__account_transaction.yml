@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_rna__account_transaction
+    description: >
+      Posted account transactions, one row per transaction. Soft-deleted rows are retained so incremental models can detect them.
+    columns:
+      - name: transaction_id
+        description: RNA identifier for the transaction.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Account the transaction posted to.
+        data_tests:
+          - not_null
+      - name: transaction_type_code
+        description: RNA transaction type code.
+        data_tests:
+          - not_null
+      - name: debit_credit_code
+        description: "D for debit or C for credit, from the account holder's perspective."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['D', 'C']
+      - name: amount
+        description: Unsigned transaction amount.
+        data_tests:
+          - not_null
+      - name: channel_code
+        description: Channel that originated the transaction.
+      - name: effective_date
+        description: Date the transaction affects the balance. Can precede posted_at.
+        data_tests:
+          - not_null
+      - name: posted_at
+        description: Timestamp the transaction posted.
+      - name: reversal_of_transaction_id
+        description: Original transaction, when this row reverses it.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

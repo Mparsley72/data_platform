@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_rna__customer_identity_crosswalk
+    description: >
+      Standardized, stewarded source identity crosswalk. This model does not
+      perform fuzzy matching or independently assert identity.
+    columns:
+      - name: source_system
+        data_tests:
+          - not_null
+      - name: source_record_type
+        data_tests:
+          - not_null
+      - name: source_record_id
+        data_tests:
+          - not_null
+      - name: party_id
+        description: Stable enterprise party key assigned by stewardship.
+        data_tests:
+          - not_null
+      - name: match_method
+        data_tests:
+          - not_null
+      - name: match_status
+        data_tests:
+          - not_null
+      - name: effective_from
+        data_tests:
+          - not_null
