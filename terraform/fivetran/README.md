@@ -1,5 +1,13 @@
-# Fivetran Terraform
+# Fivetran
 
-Own the Fivetran destination, Salesforce and Google Analytics 4 connectors, schedules, and connector schema configuration here.
+| File | Contents |
+|---|---|
+| `destination.tf` | Snowflake destination, key-pair authentication |
+| `rna.tf` | SQL Server connector, lands in `RAW.RNA_DBO` |
+| `salesforce.tf` | Salesforce connector, lands in `RAW.SALESFORCE` |
 
-Before creating resources, confirm the destination connection, Fivetran group, connector service configuration, authorization method, and selected schemas/tables. Connector creation and activation/scheduling are distinct operational steps; do not assume a newly created connector is syncing. Keep API credentials in the runtime secret store, never in Terraform source or state committed to Git.
+- Both connectors sync every 15 minutes and start paused.
+- RNA blocks new tables and columns until someone reviews them. Salesforce accepts new columns on selected objects but not new objects.
+- `tax_identifier` and `date_of_birth` are excluded at the connector. Data that never lands does not need masking.
+
+The table lists here must match the dbt source files in `analytics/models/staging`.

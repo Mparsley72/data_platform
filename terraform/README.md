@@ -1,9 +1,18 @@
 # Terraform
 
-Terraform is maintained as a separate repository-level project from the dbt project. Each platform directory owns its provider configuration, state boundary, environment roots, and modules.
+Three root modules, one per platform, so a change to a connector never plans against warehouse grants.
 
-- `snowflake/`: databases, schemas, warehouses, roles, grants.
-- `fivetran/`: destination, connectors, schedules, connector schema configuration.
-- `dbt_cloud/`: dbt Cloud project, environments, jobs, and connection configuration.
+| Root | Owns |
+|---|---|
+| [`snowflake/`](snowflake/README.md) | Databases, schemas, warehouses, roles, grants, masking, service users |
+| [`fivetran/`](fivetran/README.md) | Destination, connectors, table selection, schedules |
+| [`dbt_cloud/`](dbt_cloud/README.md) | Project, environments, credentials, jobs |
 
-Use separate environment roots and state for independently deployable platform/environment combinations. Modules should represent real reusable responsibilities, not exist merely to populate a conventional tree. No credentials or Terraform state files belong in Git. Do not run `apply` against a real account without an explicit deployment plan and approval.
+Apply them in that order: Fivetran and dbt Cloud sign in as service users that the Snowflake root creates. They share object names by convention rather than remote state, so each root can be planned alone.
+
+No backend is configured. A real deployment needs a remote backend with locking and one state per root.
+
+```bash
+terraform -chdir=snowflake init -backend=false
+terraform -chdir=snowflake validate
+```
