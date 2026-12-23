@@ -14,18 +14,15 @@ variable "snowflake_account" {
   type        = string
 }
 
-variable "test_private_key" {
-  description = "Private key of the DBT_CLOUD_TEST service user."
-  type        = string
-  sensitive   = true
-  ephemeral   = true
-}
-
-variable "prod_private_key" {
-  description = "Private key of the DBT_CLOUD_PROD service user."
-  type        = string
-  sensitive   = true
-  ephemeral   = true
+variable "private_keys" {
+  description = "Private keys of the DBT_CLOUD_<environment> service users, keyed by environment."
+  type = object({
+    UAT  = string
+    TEST = string
+    PROD = string
+  })
+  sensitive = true
+  ephemeral = true
 }
 
 variable "private_key_version" {

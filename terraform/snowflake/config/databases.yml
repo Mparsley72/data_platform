@@ -1,0 +1,46 @@
+# Databases and schemas. ../databases.tf creates them.
+#
+# dbt creates its own schemas in DEV (one set per developer) and UAT (one per
+# pull request), so only TEST and PROD list the shared layers.
+
+databases:
+  ANALYTICS_DEV:
+    comment: Developer workspaces.
+    retention_days: 1
+    schemas: {}
+
+  ANALYTICS_UAT:
+    comment: Empty builds of modified models for each pull request.
+    retention_days: 0
+    schemas: {}
+
+  ANALYTICS_TEST:
+    comment: Full build of the stage branch, with data tests.
+    retention_days: 1
+    schemas: &layers
+      STAGING: Source-aligned views.
+      INTERMEDIATE: Reusable logic, reference data, and mappings.
+      CURATED: Conformed dimensions, facts, and OBTs.
+      MARTS: Data products by business domain.
+      INTEGRATIONS: Outbound contracts for other systems.
+      DBT_DEFAULT: Snapshots.
+
+  ANALYTICS_PROD:
+    comment: Production.
+    retention_days: 7
+    schemas: *layers
+
+  RAW:
+    comment: Fivetran landing database. dbt reads it and never writes to it.
+    retention_days: 7
+    schemas:
+      RNA_DBO: RNA core banking, replicated from SQL Server.
+      SALESFORCE: Salesforce objects.
+
+  GOVERNANCE:
+    comment: Account-wide tags, policies, and alerts.
+    retention_days: 1
+    schemas:
+      TAGS: Classification tags.
+      POLICIES: Masking policies.
+      MONITORING: Alerts on platform health.

@@ -1,0 +1,130 @@
+# Roles and everything they can reach. ../roles.tf expands this into grants.
+#
+# inherited_by  Roles that receive this one.
+# databases     Database privileges.
+# schemas       An access level per schema. DATABASE.* means every schema that
+#               databases.yml lists for it.
+# pii           "clear" shows unmasked PII. Anything else is masked (ADR-009).
+# tags_pii      Lets the role apply the PII tag.
+
+access_levels:
+  use:
+    schema: [USAGE]
+  read:
+    schema: [USAGE]
+    future_objects:
+      types: [TABLES, VIEWS, DYNAMIC TABLES, SEMANTIC VIEWS]
+      privileges: [SELECT]
+  build:
+    schema: [USAGE, CREATE TABLE, CREATE VIEW, CREATE DYNAMIC TABLE, CREATE SEMANTIC VIEW]
+  ingest:
+    schema: [USAGE, CREATE TABLE, CREATE STAGE, CREATE FILE FORMAT]
+
+roles:
+  # --- Job roles. People are granted these, never the access roles below. ---
+
+  ANALYST:
+    comment: Analysts and BI developers.
+    inherited_by: [SYSADMIN]
+    warehouses: []
+    databases: {}
+    schemas: {}
+
+  DATA_ENGINEER:
+    comment: Develops in ANALYTICS_DEV and reads production marts.
+    inherited_by: [SYSADMIN]
+    warehouses: []
+    databases: {}
+    schemas: {}
+
+  # --- dbt: one role per environment. Each writes only its own database. ---
+
+  ANALYTICS_DBT_DEV:
+    comment: Builds dbt models in ANALYTICS_DEV.
+    inherited_by: [SYSADMIN, DATA_ENGINEER]
+    tags_pii: true
+    warehouses: [ANALYTICS_SMALL_WH, ANALYTICS_MEDIUM_WH]
+    databases:
+      ANALYTICS_DEV: [USAGE, CREATE SCHEMA]
+      RAW: [USAGE]
+      GOVERNANCE: [USAGE]
+    schemas:
+      RAW.*: read
+      GOVERNANCE.TAGS: use
+
+  ANALYTICS_DBT_UAT:
+    comment: Builds pull requests in ANALYTICS_UAT.
+    inherited_by: [SYSADMIN]
+    tags_pii: true
+    # Empty builds do not need the medium warehouse.
+    warehouses: [ANALYTICS_SMALL_WH]
+    databases:
+      ANALYTICS_UAT: [USAGE, CREATE SCHEMA]
+      RAW: [USAGE]
+      GOVERNANCE: [USAGE]
+    schemas:
+      RAW.*: read
+      GOVERNANCE.TAGS: use
+
+  ANALYTICS_DBT_TEST:
+    comment: Builds the stage branch in ANALYTICS_TEST.
+    inherited_by: [SYSADMIN]
+    tags_pii: true
+    warehouses: [ANALYTICS_SMALL_WH, ANALYTICS_MEDIUM_WH]
+    databases:
+      ANALYTICS_TEST: [USAGE, CREATE SCHEMA]
+      RAW: [USAGE]
+      GOVERNANCE: [USAGE]
+    schemas:
+      ANALYTICS_TEST.*: build
+      RAW.*: read
+      GOVERNANCE.TAGS: use
+
+  ANALYTICS_DBT_PROD:
+    comment: Builds production in ANALYTICS_PROD.
+    inherited_by: [SYSADMIN]
+    # Needs real values to build names and snapshots.
+    pii: clear
+    tags_pii: true
+    warehouses: [ANALYTICS_SMALL_WH, ANALYTICS_MEDIUM_WH, DYNAMIC_TABLE_WH]
+    databases:
+      # No CREATE SCHEMA: a new production schema is a change to databases.yml.
+      ANALYTICS_PROD: [USAGE]
+      RAW: [USAGE]
+      GOVERNANCE: [USAGE]
+    schemas:
+      ANALYTICS_PROD.*: build
+      RAW.*: read
+      GOVERNANCE.TAGS: use
+
+  # --- Other access roles ---
+
+  ANALYTICS_PROD_READER:
+    comment: Reads production marts and integrations.
+    inherited_by: [SYSADMIN, ANALYST, DATA_ENGINEER]
+    warehouses: [REPORTING_WH]
+    databases:
+      ANALYTICS_PROD: [USAGE]
+    schemas:
+      ANALYTICS_PROD.MARTS: read
+      ANALYTICS_PROD.INTEGRATIONS: read
+
+  ANALYTICS_PII_READER:
+    comment: Shows PII unmasked. Assign to individuals with an approved need.
+    # Not inherited by SYSADMIN: administering the platform is not a reason to read PII.
+    inherited_by: []
+    pii: clear
+    warehouses: []
+    databases: {}
+    schemas: {}
+
+  FIVETRAN_INGEST_ROLE:
+    comment: Writes replicated sources to RAW.
+    inherited_by: [SYSADMIN]
+    # Must be able to merge into tagged tables.
+    pii: clear
+    warehouses: [FIVETRAN_INGEST_WH]
+    databases:
+      RAW: [USAGE, CREATE SCHEMA, MONITOR]
+    schemas:
+      RAW.*: ingest

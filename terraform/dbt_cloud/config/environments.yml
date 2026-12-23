@@ -1,0 +1,34 @@
+# dbt Cloud deployment environments. The key names the Snowflake database, role,
+# and service user: PROD uses ANALYTICS_PROD, ANALYTICS_DBT_PROD, DBT_CLOUD_PROD.
+#
+# deployment_type  staging or production. dbt Cloud allows one of each per
+#                  project, so UAT has none.
+
+environments:
+  UAT:
+    name: UAT
+    branch: stage
+    threads: 8
+  TEST:
+    name: Test
+    branch: stage
+    deployment_type: staging
+    threads: 8
+  PROD:
+    name: Production
+    branch: main
+    deployment_type: production
+    threads: 8
+
+# Environment variables: a default, plus overrides by environment key.
+variables:
+  # UAT builds are empty, and its role cannot use the medium warehouse.
+  DBT_HEAVY_WAREHOUSE:
+    default: ANALYTICS_MEDIUM_WH
+    overrides:
+      UAT: ANALYTICS_SMALL_WH
+  # Dynamic Tables refresh on their own warehouse in production.
+  DBT_DYNAMIC_TABLE_WAREHOUSE:
+    default: ANALYTICS_SMALL_WH
+    overrides:
+      PROD: DYNAMIC_TABLE_WH
