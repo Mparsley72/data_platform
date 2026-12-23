@@ -1,20 +1,10 @@
-# RNA customer reference
+# RNA intermediate models
 
-ref_rna_customers is the unified RNA customer reference. RNA's source entities
-remain separate in staging:
-
-- stg_rna__person represents natural persons.
-- stg_rna__org represents organizations.
-
-The intermediate reference unions those entities at one row per non-deleted
-source record. It does not pretend RNA has a native customer table, and it does
-not combine customers with financial accounts.
-
-rna_customer_id is namespaced to prevent overlapping source keys:
-PERSON:<person_id> and ORG:<org_id>. The same key is carried by the
-stewarded identity crosswalk and used by dim_customer.
-
-The source table and column names are illustrative until compared with an
-actual RNA extract. Confirm whether all non-deleted PERSON and ORG rows qualify
-as customers, as well as the source status and deletion semantics, before
-production use.
+| Model | Grain | Purpose |
+|---|---|---|
+| `ref_rna_customers` | Person or organization | One customer reference from two source entities, with namespaced keys such as `PERSON:123` |
+| `ref_rna_accounts` | Account | Accounts with product classification |
+| `tr_account_transaction_classify` | Transaction | Signs, categories, and reversal flags |
+| `tr_account_calculate_daily_balances` | Deposit account and day | End-of-day balances derived from transactions |
+| `tr_account_identify_dormant_accounts` | Open deposit account | Time since the customer last did something |
+| `tr_loan_calculate_daily_delinquency` | Loan and day | Position and days past due, rebuilt from snapshots |

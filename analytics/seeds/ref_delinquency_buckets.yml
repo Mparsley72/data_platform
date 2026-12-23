@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: ref_delinquency_buckets
+    description: Days-past-due ranges used for loan delinquency reporting. Ranges are inclusive and must not overlap.
+    config:
+      column_types:
+        delinquency_bucket: varchar
+        min_days_past_due: integer
+        max_days_past_due: integer
+        sort_order: integer
+    columns:
+      - name: delinquency_bucket
+        data_tests:
+          - not_null
+          - unique
+      - name: min_days_past_due
+        data_tests:
+          - not_null
+          - unique

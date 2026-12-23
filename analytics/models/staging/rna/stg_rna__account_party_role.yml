@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_rna__account_party_role
+    description: >
+      Party roles on financial accounts, one row per role assignment.
+    columns:
+      - name: account_party_role_id
+        description: RNA identifier for the role assignment.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Financial account.
+        data_tests:
+          - not_null
+      - name: party_type
+        description: Whether party_id refers to PERSON or ORG.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PERSON', 'ORG']
+      - name: party_id
+        description: person_id or org_id, depending on party_type.
+        data_tests:
+          - not_null
+      - name: role_code
+        description: PRIMARY, JOINT, GUARANTOR, SIGNER, or BENEFICIARY.
+        data_tests:
+          - not_null
+      - name: effective_from
+        description: Inclusive start of the role.
+        data_tests:
+          - not_null
+      - name: effective_to
+        description: Exclusive end of the role; null while active.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

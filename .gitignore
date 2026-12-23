@@ -15,6 +15,7 @@ crash.log
 .env.*
 !.env.example
 profiles.yml
+!.github/dbt/profiles.yml
 
 # Python
 __pycache__/

@@ -2,15 +2,18 @@ version: 2
 
 models:
   - name: mart_crm_opportunity_pipeline
-    description: Opportunity pipeline summary by stage and currency. Currency is deliberately part of the grain to prevent invalid cross-currency totals.
+    description: >
+      Opportunity pipeline by stage and currency, as a Snowflake Dynamic Table.
+      Currency is part of the grain so amounts in different currencies are
+      never summed. Production uses a one-hour target lag; elsewhere the table
+      refreshes only when dbt builds it.
     columns:
       - name: opportunity_stage
-        tests:
+        data_tests:
           - not_null
       - name: currency_code
-        description: Currency grouping key; null when the source record does not supply a currency.
-      - name: opportunity_count
-        tests:
-          - not_null
-      - name: pipeline_amount
-        description: Sum of opportunity amount within the same stage and currency.
+        description: Null when the Salesforce org does not use multi-currency.
+      - name: open_pipeline_amount
+        description: Unweighted amount of opportunities that are not closed.
+      - name: weighted_pipeline_amount
+        description: Open amount multiplied by Salesforce probability.

@@ -1,3 +1,3 @@
 # Intermediate models
 
-Organize source-specific transformations by source system. Use a business-domain subfolder for genuinely cross-system transformations. This layer owns `TR_`, `REF_`, and `MAP_` models according to their semantic purpose.
+Grouped by source system, or by business domain when the logic crosses systems (`party`, `calendar`). Holds `tr_`, `ref_`, and `map_` models.

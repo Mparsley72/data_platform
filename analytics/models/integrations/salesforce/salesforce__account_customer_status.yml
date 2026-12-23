@@ -10,22 +10,22 @@ models:
     columns:
       - name: salesforce_account_id
         description: Destination Salesforce Account ID and activation key.
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: rna_customer_id
         description: RNA customer identifier associated through an approved mapping.
-        tests:
+        data_tests:
           - not_null
       - name: party_id
         description: Stewarded enterprise party identifier.
-        tests:
+        data_tests:
           - not_null
       - name: rna_customer_status
         description: Current RNA customer relationship status.
-        tests:
+        data_tests:
           - not_null
       - name: identity_match_method
         description: Auditable method used to establish the identity relationship.
-        tests:
+        data_tests:
           - not_null

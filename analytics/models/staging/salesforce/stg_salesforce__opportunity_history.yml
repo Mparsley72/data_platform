@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_salesforce__opportunity_history
+    description: >
+      Salesforce OpportunityHistory records, one row per recorded change.
+    columns:
+      - name: opportunity_history_id
+        description: Salesforce OpportunityHistory ID.
+        data_tests:
+          - not_null
+          - unique
+      - name: opportunity_id
+        description: Opportunity that changed.
+        data_tests:
+          - not_null
+      - name: opportunity_stage
+        description: Stage after the change.
+      - name: amount
+        description: Amount after the change, in the record currency.
+      - name: probability_pct
+        description: Probability after the change.
+      - name: close_date
+        description: Close date after the change.
+      - name: changed_at
+        description: Timestamp of the change.
+        data_tests:
+          - not_null
+      - name: is_deleted
+        description: True when the record was deleted in the source.
+        data_tests:
+          - not_null

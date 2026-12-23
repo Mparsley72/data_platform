@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dim_salesforce_users
+    description: Salesforce users, one row per user, including inactive users. Resolves owner_id on CRM facts.
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+          - unique

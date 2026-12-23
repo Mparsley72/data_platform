@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: ref_rna_accounts
+    description: >
+      Non-deleted RNA financial accounts with product classification. Grain is
+      one row per account. account_number stays in staging; downstream models
+      join on account_id.
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+          - unique
+      - name: product_family
+        description: DEPOSIT or LOAN. A null means the account references a product missing from the catalog.
+        data_tests:
+          - not_null
+      - name: is_open
+        description: True when the account has no close date.

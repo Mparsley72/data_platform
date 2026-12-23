@@ -1,0 +1,7 @@
+analytics/dbt_packages/
+analytics/target/
+# Semantic View bodies are DDL clauses that the snowflake dialect parses only
+# inside a full CREATE statement.
+analytics/models/marts/**/semantic_*.sql
+# The Jinja templater does not implement dbt's snapshot block.
+analytics/snapshots/

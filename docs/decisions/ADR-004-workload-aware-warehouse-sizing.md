@@ -1,6 +1,6 @@
 # ADR-004: Workload-Aware Snowflake Warehouse Sizing
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Related areas:** Snowflake compute, dbt model configuration, Terraform, CI/CD
 
@@ -78,3 +78,15 @@ No credentials or account-specific secrets belong in the repository. This ADR do
 1. Pin and validate the selected dbt-snowflake version in CI, including a small integration check that confirms model-level warehouse switching.
 2. Decide whether any special Dynamic Table initialization or refresh warehouse settings are needed; these are separate from ordinary model execution.
 3. Set concrete auto-suspend and scaling values only after defining the intended workload and environment behavior.
+
+
+## Implementation (2026-12-23)
+
+| Model on medium | Reason |
+|---|---|
+| `tr_account_calculate_daily_balances` | A full refresh creates one row per account per day since opening and runs a window function over the result |
+
+- This assignment rests on a known workload characteristic, not on measured runtimes. Compare query profiles on both sizes after the first full refresh.
+- `DBT_DEFAULT_WAREHOUSE` and `DBT_HEAVY_WAREHOUSE` override the two tiers for a single run.
+- Warehouses suspend after 60 seconds. The dbt and reporting warehouses share a monthly credit limit; ingestion has none, because stopping it would make every dataset stale.
+- Reporting has its own extra-small warehouse so dashboards and dbt never compete.

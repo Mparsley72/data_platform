@@ -1,4 +1,24 @@
-with person_customers as (
+with current_person_snapshots as (
+
+    select person_history.*
+
+    from {{ ref('snap_rna__person') }} as person_history
+
+    where {{ current_record('person_history') }}
+
+),
+
+current_org_snapshots as (
+
+    select org_history.*
+
+    from {{ ref('snap_rna__org') }} as org_history
+
+    where {{ current_record('org_history') }}
+
+),
+
+person_customers as (
 
     select
         'PERSON:' || person_id as rna_customer_id,
@@ -8,9 +28,9 @@ with person_customers as (
         status as customer_status,
         nullif(
             trim(
-                coalesce(first_name, '') || ' ' ||
-                coalesce(middle_name || ' ', '') ||
-                coalesce(last_name, '')
+                coalesce(first_name, '') || ' '
+                || coalesce(middle_name || ' ', '')
+                || coalesce(last_name, '')
             ),
             ''
         ) as legal_name,
@@ -18,9 +38,9 @@ with person_customers as (
             nullif(trim(preferred_name), ''),
             nullif(
                 trim(
-                    coalesce(first_name, '') || ' ' ||
-                    coalesce(middle_name || ' ', '') ||
-                    coalesce(last_name, '')
+                    coalesce(first_name, '') || ' '
+                    || coalesce(middle_name || ' ', '')
+                    || coalesce(last_name, '')
                 ),
                 ''
             )
@@ -28,10 +48,9 @@ with person_customers as (
         created_at,
         updated_at
 
-    from {{ ref('stg_rna__person') }}
+    from current_person_snapshots
 
     where not is_deleted
-      and not fivetran_is_deleted
 
 ),
 
@@ -48,10 +67,9 @@ organization_customers as (
         created_at,
         updated_at
 
-    from {{ ref('stg_rna__org') }}
+    from current_org_snapshots
 
     where not is_deleted
-      and not fivetran_is_deleted
 
 )
 

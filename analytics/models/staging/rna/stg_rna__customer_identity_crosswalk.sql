@@ -17,7 +17,7 @@ renamed as (
         effective_from::timestamp_ntz as effective_from,
         effective_to::timestamp_ntz as effective_to,
         reviewed_by::varchar as reviewed_by,
-        coalesce(_fivetran_deleted, false)::boolean as is_deleted,
+        {{ fivetran_is_deleted() }} as is_deleted,
         _fivetran_synced::timestamp_ntz as fivetran_synced_at
 
     from source

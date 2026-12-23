@@ -1,25 +1,44 @@
-# Analytics dbt Project
+# Analytics dbt project
 
-All dbt code and configuration lives in this directory.
+dbt Core 1.12 or later on Snowflake.
 
-## Project conventions
+## Layers
 
-- Snowflake is the only target warehouse.
-- Model folders are `staging`, `intermediate`, `curated`, and `marts`.
-- Staging and source-specific intermediate models are grouped by source system.
-- Curated contains only dimensions, facts, and intentional OBTs.
-- Marts are grouped by consuming business domain.
-- One colocated properties YAML file per model.
-- Use `source()` and `ref()` for all declared dependencies.
+| Layer | Holds | Prefixes | Default materialization |
+|---|---|---|---|
+| `staging` | One model per source table: renaming, casting, deletion flags | `stg_` | View |
+| `intermediate` | Reusable logic, reference data, and mappings | `tr_`, `ref_`, `map_` | View |
+| `curated` | Conformed dimensions, facts, and one deliberate OBT | `dim_`, `fct_`, `obt_` | Table |
+| `marts` | Data products for a business domain | `mart_`, `semantic_` | Table or Dynamic Table |
+| `integrations` | Outbound contracts for other systems | `<destination>__` | Table |
 
-## Local setup
+Each model has a properties file with the same name. CI enforces both rules.
 
-Install a compatible `dbt-snowflake` adapter and configure a local profile outside version control. `profiles.yml.example` is a starting point for browser-based SSO; copy it to `~/.dbt/profiles.yml` and adapt authentication to the organization's policy. Do not commit credentials or account identifiers.
+## Configuration
 
-The default model warehouse is `ANALYTICS_SMALL_WH`. Set `DBT_DEFAULT_WAREHOUSE` to override it locally; individual models may use the native `snowflake_warehouse` config for a justified exception.
+| File | Purpose |
+|---|---|
+| `dbt_project.yml` | Layer defaults |
+| `vars.yml` | Business thresholds and runtime values, such as the dormancy period |
+| `selectors.yml` | Named selections, including the hourly production build |
+| `profiles.yml.example` | Connection template |
 
-## Reference pipeline
+## Running it
 
-The Salesforce example includes source contracts and a representative Account, Contact, and Opportunity path through staging, intermediate, curated, and the CRM mart. Its assumptions and model grains are documented in [Salesforce example pipeline](../docs/architecture/salesforce-example-pipeline.md).
+```bash
+cp profiles.yml.example ~/.dbt/profiles.yml
+export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... DBT_DEVELOPER_NAME=felix
+dbt deps
+dbt build --exclude-resource-type unit_test
+dbt test --select test_type:unit
+```
 
-This is a reference implementation, not a connected pipeline. No sample customer data, live source, or successful warehouse execution is implied.
+Unit tests come second because one of them mocks `this`, which has to exist first. After that, a plain `dbt build` runs both.
+
+The `dev` target writes to schemas prefixed with your name, such as `FELIX_STAGING`, and fails if `DBT_DEVELOPER_NAME` is not set.
+
+To replay a past business date, pin it:
+
+```bash
+dbt build --vars '{as_of_date: "2026-11-30"}'
+```

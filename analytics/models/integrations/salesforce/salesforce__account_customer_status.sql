@@ -22,10 +22,9 @@ active_approved_account_mapping as (
     from {{ ref('map_party_source_identity') }}
 
     where source_system = 'SALESFORCE'
-      and source_record_type = 'ACCOUNT'
-      and rna_customer_id is not null
-      and current_timestamp() >= effective_from
-      and (effective_to is null or current_timestamp() < effective_to)
+        and source_record_type = 'ACCOUNT'
+        and rna_customer_id is not null
+        and {{ is_effective() }}
 
 ),
 
@@ -36,7 +35,7 @@ rna_customers as (
         customer_type,
         customer_status
 
-    from {{ ref('dim_customer') }}
+    from {{ ref('dim_customers') }}
 
 )
 

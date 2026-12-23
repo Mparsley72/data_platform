@@ -1,0 +1,22 @@
+version: 2
+
+snapshots:
+  - name: snap_rna__loan
+    description: >
+      SCD Type 2 history of loan servicing state, versioned on the source updated_at timestamp.
+    columns:
+      - name: account_id
+        description: Source key. Repeats once per observed version.
+        data_tests:
+          - not_null
+      - name: dbt_scd_id
+        description: Unique identifier of the snapshot version.
+        data_tests:
+          - not_null
+          - unique
+      - name: dbt_valid_from
+        description: Source updated_at of the version.
+        data_tests:
+          - not_null
+      - name: dbt_valid_to
+        description: Exclusive end of the version; null for the current one.

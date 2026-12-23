@@ -15,7 +15,7 @@ with approved_mappings as (
     from {{ ref('stg_rna__customer_identity_crosswalk') }}
 
     where not is_deleted
-      and match_status = 'APPROVED'
+        and match_status = 'APPROVED'
 
 )
 

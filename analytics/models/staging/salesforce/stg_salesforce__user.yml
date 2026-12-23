@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_salesforce__user
+    description: >
+      Salesforce users, one row per user. Used to resolve record owners.
+    columns:
+      - name: user_id
+        description: Salesforce User ID.
+        data_tests:
+          - not_null
+          - unique
+      - name: user_name
+        description: Display name.
+      - name: job_title
+        description: Job title.
+      - name: department
+        description: Department.
+      - name: is_active
+        description: Whether the user can sign in.
+      - name: is_deleted
+        description: True when the record was deleted in the source.
+        data_tests:
+          - not_null

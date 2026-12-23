@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: map_account_customers
+    description: >
+      Active relationships between financial accounts and RNA customers. Grain
+      is one row per account, customer, and role. Joining balances through this
+      map multiplies them for joint accounts; filter to is_primary_owner to
+      count each balance once.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_id, rna_customer_id, role_code]
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: rna_customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('ref_rna_customers')
+                field: rna_customer_id
+      - name: is_primary_owner
+        description: >
+          True for at most one row per account. Prefers the PRIMARY role, then
+          the longest-standing JOINT owner.
+
+unit_tests:
+  - name: one_primary_owner_per_account
+    model: map_account_customers
+    given:
+      - input: ref('stg_rna__account_party_role')
+        rows:
+          - {account_party_role_id: r1, account_id: a1, party_type: PERSON, party_id: "1", role_code: JOINT, effective_from: "2020-01-01 00:00:00", effective_to: null, is_deleted: false}
+          - {account_party_role_id: r2, account_id: a1, party_type: ORG, party_id: "1", role_code: PRIMARY, effective_from: "2021-01-01 00:00:00", effective_to: null, is_deleted: false}
+          - {account_party_role_id: r3, account_id: a2, party_type: PERSON, party_id: "2", role_code: PRIMARY, effective_from: "2020-01-01 00:00:00", effective_to: "2021-01-01 00:00:00", is_deleted: false}
+          - {account_party_role_id: r4, account_id: a2, party_type: PERSON, party_id: "3", role_code: JOINT, effective_from: "2020-01-01 00:00:00", effective_to: null, is_deleted: false}
+          - {account_party_role_id: r5, account_id: a3, party_type: PERSON, party_id: "4", role_code: SIGNER, effective_from: "2020-01-01 00:00:00", effective_to: null, is_deleted: false}
+    expect:
+      rows:
+        - {account_id: a1, rna_customer_id: "PERSON:1", is_owner: true, is_primary_owner: false}
+        - {account_id: a1, rna_customer_id: "ORG:1", is_owner: true, is_primary_owner: true}
+        - {account_id: a2, rna_customer_id: "PERSON:3", is_owner: true, is_primary_owner: true}
+        - {account_id: a3, rna_customer_id: "PERSON:4", is_owner: false, is_primary_owner: false}

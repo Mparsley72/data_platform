@@ -4,13 +4,40 @@ selectors:
     definition:
       method: path
       value: models/staging
+
   - name: curated
     description: Curated analytical products.
     definition:
       method: path
       value: models/curated
+
   - name: marts
     description: Governed domain data products.
     definition:
       method: path
       value: models/marts
+
+  - name: party_identity
+    description: Snapshots, crosswalk, and everything that depends on resolved identity.
+    definition:
+      union:
+        - method: fqn
+          value: ref_rna_customers
+          parents: true
+          children: true
+        - method: fqn
+          value: map_party_source_identity
+          parents: true
+          children: true
+
+  - name: scheduled_build
+    description: >
+      Hourly production build. Dynamic Tables are excluded because Snowflake
+      refreshes them against their own target lag in production (ADR-008).
+    definition:
+      union:
+        - method: fqn
+          value: "*"
+        - exclude:
+            - method: config.materialized
+              value: dynamic_table

@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_rna__branch
+    description: >
+      Branch directory, one row per branch.
+    columns:
+      - name: branch_id
+        description: RNA identifier for the branch.
+        data_tests:
+          - not_null
+          - unique
+      - name: branch_code
+        description: Short branch code.
+      - name: branch_name
+        description: Branch name.
+      - name: city
+        description: City.
+      - name: state_code
+        description: Two-letter state code.
+      - name: region_name
+        description: Internal reporting region.
+      - name: open_date
+        description: Date the branch opened.
+      - name: close_date
+        description: Date the branch closed; null while open.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

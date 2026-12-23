@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: fct_loan_daily_positions
+    description: >
+      Periodic snapshot of loan servicing positions. Grain is one row per loan
+      per day while the loan is open. Rebuilds loan_position_lookback_days on
+      each run; safe to full-refresh because history is held in
+      snap_rna__loan. Principal is semi-additive.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_id, position_date]
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: position_date
+        data_tests:
+          - not_null
+      - name: dealer_org_id
+        description: Originating dealership for indirect loans.
+      - name: delinquency_bucket
+        description: A null means days_past_due fell outside every configured range.
+        data_tests:
+          - not_null
+      - name: is_charged_off
+        description: True from the charge-off date onward. Exclude from delinquency rates.

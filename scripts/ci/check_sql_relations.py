@@ -25,6 +25,15 @@ CTE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Jinja comments and statements can sit between CTEs or contain prose. Expressions
+# ({{ ... }}) stay, because the relation pattern already skips them.
+JINJA_BLOCK = re.compile(r"\{#.*?#\}|\{%.*?%\}", re.DOTALL)
+
+
+def mask_jinja_blocks(sql: str) -> str:
+    """Replace Jinja comments and statements with spaces, preserving lines."""
+    return JINJA_BLOCK.sub(lambda match: re.sub(r"[^\n]", " ", match.group()), sql)
+
 
 def mask_comments_and_strings(sql: str) -> str:
     """Replace comments and single-quoted literals with spaces, preserving lines."""
@@ -78,7 +87,7 @@ def mask_comments_and_strings(sql: str) -> str:
 
 
 def find_hard_coded_relations(sql: str) -> list[tuple[int, str]]:
-    masked = mask_comments_and_strings(sql)
+    masked = mask_comments_and_strings(mask_jinja_blocks(sql))
     ctes = {m.group(1).lower() for m in CTE_PATTERN.finditer(masked)}
     findings = []
     for match in RELATION_KEYWORDS.finditer(masked):

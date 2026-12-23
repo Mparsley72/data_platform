@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: tr_account_transaction_classify
+    description: >
+      Non-deleted transactions with a signed amount, reporting category, and
+      reversal flags. Grain is one row per transaction. A reversal is its own
+      offsetting row, so summing signed_amount needs no special handling.
+    columns:
+      - name: transaction_id
+        data_tests:
+          - not_null
+          - unique
+      - name: transaction_category
+        description: Category from map_transaction_type_category, or UNCLASSIFIED for an unmapped code.
+      - name: signed_amount
+        description: Positive for credits and negative for debits, from the account holder's perspective.
+      - name: is_reversed
+        description: True when a later transaction reverses this one.
+      - name: last_changed_at
+        description: Latest sync of the transaction or its reversal. Watermark for incremental consumers.
+
+unit_tests:
+  - name: classify_signs_amounts_and_flags_reversals
+    model: tr_account_transaction_classify
+    given:
+      - input: ref('stg_rna__account_transaction')
+        rows:
+          - {transaction_id: t1, account_id: a1, transaction_type_code: FEE, debit_credit_code: D, amount: 35, reversal_of_transaction_id: null, is_deleted: false, fivetran_synced_at: "2026-01-01 00:00:00"}
+          - {transaction_id: t2, account_id: a1, transaction_type_code: FEER, debit_credit_code: C, amount: 35, reversal_of_transaction_id: t1, is_deleted: false, fivetran_synced_at: "2026-01-05 00:00:00"}
+          - {transaction_id: t3, account_id: a1, transaction_type_code: ZZZ, debit_credit_code: C, amount: 10, reversal_of_transaction_id: null, is_deleted: false, fivetran_synced_at: "2026-01-02 00:00:00"}
+          - {transaction_id: t4, account_id: a1, transaction_type_code: DEP, debit_credit_code: C, amount: 99, reversal_of_transaction_id: null, is_deleted: true, fivetran_synced_at: "2026-01-02 00:00:00"}
+      - input: ref('map_transaction_type_category')
+        rows:
+          - {transaction_type_code: FEE, transaction_category: FEE, is_customer_initiated: false}
+          - {transaction_type_code: FEER, transaction_category: FEE, is_customer_initiated: false}
+    expect:
+      rows:
+        - {transaction_id: t1, transaction_category: FEE, signed_amount: -35, is_reversal: false, is_reversed: true, last_changed_at: "2026-01-05 00:00:00"}
+        - {transaction_id: t2, transaction_category: FEE, signed_amount: 35, is_reversal: true, is_reversed: false, last_changed_at: "2026-01-05 00:00:00"}
+        - {transaction_id: t3, transaction_category: UNCLASSIFIED, signed_amount: 10, is_reversal: false, is_reversed: false, last_changed_at: "2026-01-02 00:00:00"}

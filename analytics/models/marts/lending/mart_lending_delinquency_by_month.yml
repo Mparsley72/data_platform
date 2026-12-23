@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: mart_lending_delinquency_by_month
+    description: >
+      Loan delinquency at each month end and at the latest position date. Grain
+      is one row per position date, region, product type, currency, and
+      delinquency bucket. Charged-off loans are excluded.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [position_date, region_name, product_type, currency_code, delinquency_bucket]
+    columns:
+      - name: position_date
+        data_tests:
+          - not_null
+      - name: share_of_principal
+        description: Bucket principal divided by all principal for the same date, region, product type, and currency.

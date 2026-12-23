@@ -7,24 +7,24 @@ models:
       perform fuzzy matching or independently assert identity.
     columns:
       - name: source_system
-        tests:
+        data_tests:
           - not_null
       - name: source_record_type
-        tests:
+        data_tests:
           - not_null
       - name: source_record_id
-        tests:
+        data_tests:
           - not_null
       - name: party_id
         description: Stable enterprise party key assigned by stewardship.
-        tests:
+        data_tests:
           - not_null
       - name: match_method
-        tests:
+        data_tests:
           - not_null
       - name: match_status
-        tests:
+        data_tests:
           - not_null
       - name: effective_from
-        tests:
+        data_tests:
           - not_null

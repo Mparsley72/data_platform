@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: fct_opportunity_stage_history
+    description: Stage entries for non-deleted opportunities. Grain is one row per opportunity stage entry. Owner and account are the opportunity's current values.
+    columns:
+      - name: opportunity_history_id
+        data_tests:
+          - not_null
+          - unique
+      - name: days_in_stage
+        description: Null while the opportunity is still in the stage.

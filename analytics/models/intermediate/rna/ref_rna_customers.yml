@@ -3,35 +3,55 @@ version: 2
 models:
   - name: ref_rna_customers
     description: >
-      Unified current RNA customer reference built from separate PERSON and
-      ORG source entities. Grain is one non-deleted RNA person or organization.
+      Unified current RNA customer reference built from the current records in
+      dbt snapshots over separate PERSON and ORG entities. Grain is one
+      non-deleted RNA person or organization as of the most recent snapshot run.
       The namespaced rna_customer_id prevents collisions between source keys
       and is the key used by the identity crosswalk and downstream dimensions.
     columns:
       - name: rna_customer_id
         description: PERSON:<person_id> or ORG:<org_id>.
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: source_record_type
         description: RNA source entity used to construct the customer row.
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: ['PERSON', 'ORG']
+              arguments:
+                values: ['PERSON', 'ORG']
       - name: source_record_id
         description: Original source primary key without the namespace prefix.
-        tests:
+        data_tests:
           - not_null
       - name: customer_type
         description: Unified customer party type.
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: ['PERSON', 'ORGANIZATION']
+              arguments:
+                values: ['PERSON', 'ORGANIZATION']
       - name: customer_status
         description: Source status carried into the unified customer reference.
       - name: legal_name
         description: Person's assembled name or organization's legal name.
       - name: display_name
         description: Preferred person name or organization's doing-business-as name.
+
+unit_tests:
+  - name: customers_namespace_keys_and_assemble_names
+    model: ref_rna_customers
+    given:
+      - input: ref('snap_rna__person')
+        rows:
+          - {person_id: "7", first_name: Ana, middle_name: null, last_name: Ruiz, preferred_name: null, is_deleted: false, dbt_valid_to: null}
+          - {person_id: "7", first_name: Anna, middle_name: null, last_name: Ruiz, preferred_name: null, is_deleted: false, dbt_valid_to: "2026-01-01 00:00:00"}
+          - {person_id: "8", first_name: Sam, middle_name: null, last_name: Lee, preferred_name: null, is_deleted: true, dbt_valid_to: null}
+      - input: ref('snap_rna__org')
+        rows:
+          - {org_id: "7", legal_name: Lakeside Motors LLC, doing_business_as_name: Lakeside, is_deleted: false, dbt_valid_to: null}
+    expect:
+      rows:
+        - {rna_customer_id: "PERSON:7", customer_type: PERSON, legal_name: Ana Ruiz, display_name: Ana Ruiz}
+        - {rna_customer_id: "ORG:7", customer_type: ORGANIZATION, legal_name: Lakeside Motors LLC, display_name: Lakeside}

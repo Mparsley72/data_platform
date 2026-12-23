@@ -1,0 +1,17 @@
+version: 2
+
+exposures:
+  - name: salesforce_customer_status_activation
+    label: Salesforce customer status activation
+    type: application
+    maturity: low
+    description: >
+      Reverse ETL that writes RNA customer status to custom fields on
+      Salesforce Accounts and Contacts. Delivery is configured outside dbt;
+      this exposure keeps the dependency visible in lineage and CI.
+    owner:
+      name: CRM Platform
+      email: crm-platform@example.com
+    depends_on:
+      - ref('salesforce__account_customer_status')
+      - ref('salesforce__contact_customer_status')

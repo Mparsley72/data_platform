@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: mart_customer_relationship_summary
+    description: >
+      Current banking relationship per customer. Grain is one row per RNA
+      customer, including customers without open accounts. Each account counts
+      only toward its primary owner. Assumes a single account currency; add
+      currency to the grain before onboarding foreign-currency accounts.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+          - unique
+      - name: party_id
+        data_type: varchar
+      - name: customer_type
+        data_type: varchar
+      - name: customer_status
+        data_type: varchar
+      - name: earliest_open_account_date
+        description: Open date of the oldest account that is still open.
+        data_type: date
+      - name: open_deposit_account_count
+        data_type: integer
+      - name: open_loan_count
+        data_type: integer
+      - name: dormant_account_count
+        data_type: integer
+      - name: total_deposit_balance
+        data_type: number(18, 2)
+      - name: total_loan_principal
+        data_type: number(18, 2)
+      - name: max_days_past_due
+        description: Worst delinquency across the customer's open loans.
+        data_type: integer
+      - name: relationship_type
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['DEPOSIT_AND_LOAN', 'DEPOSIT_ONLY', 'LOAN_ONLY', 'NO_OPEN_ACCOUNTS']
