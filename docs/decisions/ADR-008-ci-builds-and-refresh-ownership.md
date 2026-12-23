@@ -1,6 +1,6 @@
 # ADR-008: CI Builds and Refresh Ownership
 
-- **Status:** Accepted
+- **Status:** Accepted; sections 4 to 6 superseded by [ADR-010](ADR-010-dynamic-tables-for-salesforce-and-daily-rna.md)
 - **Date:** 2026-12-23
 - **Related areas:** dbt Cloud, GitHub Actions, Dynamic Tables, Semantic Views
 

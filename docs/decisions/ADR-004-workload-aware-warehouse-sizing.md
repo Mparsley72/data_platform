@@ -89,4 +89,5 @@ No credentials or account-specific secrets belong in the repository. This ADR do
 - This assignment rests on a known workload characteristic, not on measured runtimes. Compare query profiles on both sizes after the first full refresh.
 - `DBT_DEFAULT_WAREHOUSE` and `DBT_HEAVY_WAREHOUSE` override the two tiers for a single run.
 - Warehouses suspend after 60 seconds. The dbt and reporting warehouses share a monthly credit limit; ingestion has none, because stopping it would make every dataset stale.
-- Reporting has its own extra-small warehouse so dashboards and dbt never compete.
+- Reporting and Dynamic Table refreshes each have an extra-small warehouse, so neither competes with dbt.
+- UAT cannot use medium. dbt Cloud points `DBT_HEAVY_WAREHOUSE` at small there, because empty builds do not need more.

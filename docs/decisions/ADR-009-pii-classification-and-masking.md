@@ -37,7 +37,7 @@ The tag uses Snowflake's `ON_DEPENDENCY_AND_DATA_MOVEMENT` propagation, so table
 
 ### 5. Clear values are the exception
 
-Only production dbt, Fivetran's ingest role, and `ANALYTICS_PII_READER` see clear values. Development, test, and CI roles see masked ones. No model joins or filters on PII, so masked environments produce the same row counts.
+Only production dbt, Fivetran's ingest role, and `ANALYTICS_PII_READER` see clear values. Development, UAT, and test roles see masked ones. No model joins or filters on PII, so masked environments produce the same row counts.
 
 ### 6. Carry less
 

@@ -109,7 +109,8 @@ The repository root is the platform boundary. The dbt project is located in `ana
 
 ## Implementation (2026-12-23)
 
-- `snowflake/` has one module, `modules/dbt_environment`, because four environments repeat the same database, schemas, role, and grants. The other two roots have nothing to reuse, so they have no modules.
-- Environments are entries in one map instead of `environments/` directories. The four databases share an account and differ in a handful of values, which are easier to compare side by side. Separate accounts would need separate roots and state.
+- `snowflake/` has modules for databases, warehouses, roles, and service users. Each is used several times, and the role module keeps all of a role's grants in one place. The other two roots have nothing to reuse, so they have no modules.
+- Inventory lives in YAML under each root's `config/`, and the `.tf` files hold only the logic. Most changes add or adjust a job, role, or table, so the diff shows that and nothing else, and the author does not need to know HCL. The cost is that YAML has no types: preconditions and `terraform test` catch the mistakes that matter.
+- Environments are entries in that YAML instead of `environments/` directories. The four databases share an account and differ in a handful of values, which are easier to compare side by side. Separate accounts would need separate roots and state.
 - Service users authenticate with key pairs. Snowflake is retiring password sign-in for service users.
 - Salesforce source columns use the connector's snake_case names, such as `close_date` and `is_deleted`.

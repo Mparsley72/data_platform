@@ -32,8 +32,20 @@ The central problem is that a Salesforce Account, an RNA customer, and a bank ac
 | Unit tests for business rules | [`tr_account_identify_dormant_accounts`](analytics/models/intermediate/rna/tr_account_identify_dormant_accounts.yml) |
 | Semantic Views with a semi-additive metric | [`semantic_deposits_daily_balances`](analytics/models/marts/deposits/semantic_deposits_daily_balances.sql) |
 | PII tagging and masking | [`governance.tf`](terraform/snowflake/governance.tf) and [ADR-009](docs/decisions/ADR-009-pii-classification-and-masking.md) |
-| CI/CD and job design | [`jobs.tf`](terraform/dbt_cloud/jobs.tf) and [ADR-008](docs/decisions/ADR-008-ci-builds-and-refresh-ownership.md) |
+| Dynamic Tables and when not to use them | [ADR-010](docs/decisions/ADR-010-dynamic-tables-for-salesforce-and-daily-rna.md) |
+| YAML-driven Terraform with access tests | [`roles.yml`](terraform/snowflake/config/roles.yml), [`roles.tf`](terraform/snowflake/roles.tf), and [`access_model.tftest.hcl`](terraform/snowflake/tests/access_model.tftest.hcl) |
+| CI/CD and job design | [`jobs.yml`](terraform/dbt_cloud/config/jobs.yml) and [ADR-008](docs/decisions/ADR-008-ci-builds-and-refresh-ownership.md) |
 | Enforcing conventions in CI | [`scripts/ci`](scripts/ci/README.md) |
+
+## How it runs
+
+| Trigger | Where | What |
+|---|---|---|
+| Pull request into `stage` | `ANALYTICS_UAT` | Empty build of modified models, then unit tests |
+| Merge to `stage` | `ANALYTICS_TEST` | Full build with data tests |
+| Merge to `main` | `ANALYTICS_PROD` | Modified models |
+| Daily | `ANALYTICS_PROD` | RNA freshness, snapshots, models, and tests |
+| Continuous | `ANALYTICS_PROD` | Snowflake refreshes the Salesforce Dynamic Tables |
 
 ## Data products
 
@@ -44,6 +56,7 @@ The central problem is that a Salesforce Account, an RNA customer, and a bank ac
 | Lending | `mart_lending_delinquency_by_month` | How much principal is past due, and in which bucket? |
 | Customer | `mart_customer_relationship_summary` | What does each customer hold with the bank today? |
 | CRM | `mart_crm_opportunity_pipeline` | What is in the sales pipeline? |
+| CRM | `mart_crm_stage_velocity` | Where do opportunities stall? |
 | CRM | `mart_crm_customer_acquisition` | Which converted leads became bank customers, and how long did it take? |
 | Salesforce | `salesforce__account_customer_status`, `salesforce__contact_customer_status` | Is this CRM record already a customer? |
 
