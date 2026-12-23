@@ -1,6 +1,6 @@
 # ADR-003: Model Naming Conventions and SQL Relation Reference Checks
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Related areas:** dbt model organization, SQL conventions, CI validation
 
@@ -135,3 +135,12 @@ The model directory structure is:
 `TR_`, `REF_`, and `MAP_` are semantic prefixes for intermediate models by default; they are not additional curated folders. Marts should normally consume curated models, but a direct intermediate dependency is allowed when justified by delivery impact or a genuine modeling need. Document the reason and retain dbt lineage through `ref()`.
 
 Use lowercase filenames with underscores (for example `tr_account_calculate_daily_balances.sql`); uppercase prefix notation in this ADR describes semantic naming tokens.
+
+
+## Implementation (2026-12-23)
+
+- `scripts/ci/check_model_conventions.py` enforces prefixes, placement, and one properties file per model.
+- `scripts/ci/check_sql_relations.py` covers models, snapshots, and tests. It has no allow-list, because no exception has been needed.
+- Dimension and fact names are plural, as in the examples above. `dim_account` became `dim_salesforce_accounts` once `dim_financial_accounts` existed: "account" alone means two different things at a bank with a CRM.
+- Marts use `mart_<domain>_`, Semantic Views use `semantic_<domain>_`, and integrations use `<destination>__`.
+- Seeds follow the same prefixes as the models they stand in for (`map_`, `ref_`).

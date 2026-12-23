@@ -1,40 +1,64 @@
 # Data Platform
 
-A Snowflake-first analytics engineering platform built around dbt, Terraform, and Fivetran.
+A Snowflake analytics platform for a bank that sells through Salesforce and services customers in a core banking system. It covers ingestion, transformation, governance, and CI/CD as code: Fivetran, dbt, Snowflake, and Terraform.
 
-This repository is an engineering reference implementation. Files should be clean, internally consistent, and as close to executable as practical. Clearly distinguish documented assumptions from verified runtime behavior. Do not describe infrastructure as deployed or pipelines as running unless those outcomes have been observed.
+**This is a reference implementation.** It reflects how I design and build data platforms, but the business, source schemas, and environments are invented, and it has never been deployed to a live Snowflake, Fivetran, or dbt Cloud account.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    rna[(RNA core banking<br/>SQL Server)] -->|Fivetran, 15 min| raw
+    sf[(Salesforce)] -->|Fivetran, 15 min| raw
+    subgraph Snowflake
+        raw[RAW] --> stg[Staging] --> int[Intermediate] --> cur[Curated]
+        stg --> snap[Snapshots] --> int
+        cur --> marts[Marts and<br/>Semantic Views]
+        cur --> integ[Integrations]
+    end
+    marts --> bi[Analysts and BI]
+    integ -->|Reverse ETL| crm[(Salesforce)]
+```
+
+The central problem is that a Salesforce Account, an RNA customer, and a bank account are three different things. The platform keeps them separate and joins them only through a stewarded identity map.
+
+## Where to look
+
+| If you want to see | Start here |
+|---|---|
+| Incremental modeling with late-arriving data | [`tr_account_calculate_daily_balances`](analytics/models/intermediate/rna/tr_account_calculate_daily_balances.sql) and [ADR-007](docs/decisions/ADR-007-incremental-processing-and-history.md) |
+| History built from SCD Type 2 snapshots | [`tr_loan_calculate_daily_delinquency`](analytics/models/intermediate/rna/tr_loan_calculate_daily_delinquency.sql) |
+| Cross-system identity | [`map_party_source_identity`](analytics/models/intermediate/party/map_party_source_identity.sql) and [ADR-006](docs/decisions/ADR-006-salesforce-rna-party-identity-and-activation.md) |
+| Unit tests for business rules | [`tr_account_identify_dormant_accounts`](analytics/models/intermediate/rna/tr_account_identify_dormant_accounts.yml) |
+| Semantic Views with a semi-additive metric | [`semantic_deposits_daily_balances`](analytics/models/marts/deposits/semantic_deposits_daily_balances.sql) |
+| PII tagging and masking | [`governance.tf`](terraform/snowflake/governance.tf) and [ADR-009](docs/decisions/ADR-009-pii-classification-and-masking.md) |
+| CI/CD and job design | [`jobs.tf`](terraform/dbt_cloud/jobs.tf) and [ADR-008](docs/decisions/ADR-008-ci-builds-and-refresh-ownership.md) |
+| Enforcing conventions in CI | [`scripts/ci`](scripts/ci/README.md) |
+
+## Data products
+
+| Domain | Product | Answers |
+|---|---|---|
+| Deposits | `mart_deposits_daily_balances_by_branch` | How are balances moving by branch and product? |
+| Deposits | `mart_deposits_dormant_accounts` | Which accounts have passed the dormancy threshold and need outreach? |
+| Lending | `mart_lending_delinquency_by_month` | How much principal is past due, and in which bucket? |
+| Customer | `mart_customer_relationship_summary` | What does each customer hold with the bank today? |
+| CRM | `mart_crm_opportunity_pipeline` | What is in the sales pipeline? |
+| CRM | `mart_crm_customer_acquisition` | Which converted leads became bank customers, and how long did it take? |
+| Salesforce | `salesforce__account_customer_status`, `salesforce__contact_customer_status` | Is this CRM record already a customer? |
 
 ## Repository layout
 
-- `analytics/`: the dbt project, including model SQL, source contracts, tests, and local profile example.
-- `terraform/`: infrastructure definitions, separated by platform.
-- `docs/`: architecture decisions, design notes, and operational guidance.
-- `scripts/`: repository-level engineering utilities.
-- `.github/workflows/`: pull-request and CI automation.
+- [`analytics/`](analytics/README.md): the dbt project.
+- [`terraform/`](terraform/README.md): Snowflake, Fivetran, and dbt Cloud, each with its own root module.
+- [`docs/decisions/`](docs/decisions/README.md): architecture decision records.
+- [`docs/architecture/`](docs/architecture/): design notes for the main pipelines.
+- [`scripts/ci/`](scripts/ci/README.md): checks that enforce the conventions.
 
-## Platform decisions
+Changes move from `feature/<short-description>` to `stage` to `main`.
 
-- Snowflake is the target warehouse; use idiomatic Snowflake SQL.
-- dbt owns transformation orchestration, dependency management, and model organization.
-- Fivetran owns supported source replication and may deliver approved outbound datasets through a separately configured activation workflow.
-- Terraform describes Snowflake, Fivetran, and dbt Cloud infrastructure independently.
-- Model layers are staging, intermediate, curated, marts, and integrations.
-- Curated is the normal foundation for marts. A direct intermediate-to-marts dependency is an allowed, documented exception when it is the most practical way to deliver value.
-- Integrations contains destination-specific outbound contracts; it does not own business logic or perform destination writes.
-- Model properties live in one YAML file per model.
-- Keep tests focused on meaningful data contracts, especially key uniqueness and nullability.
-- Feature branches use `feature/<short-description>`; changes flow through `stage` before `main`.
+## Next steps
 
-## Reference implementations
-
-The Salesforce CRM example covers Account, Contact, and Opportunity source contracts, staging, intermediate enrichment, curated dimensions and facts, and a currency-aware opportunity mart. See [Salesforce example pipeline](docs/architecture/salesforce-example-pipeline.md).
-
-The Salesforce and RNA customer lifecycle example adds RNA customer staging, an approved effective-dated party identity crosswalk, a curated customer dimension, and a Salesforce Account activation contract. See [Salesforce and RNA customer lifecycle](docs/architecture/salesforce-rna-customer-lifecycle.md).
-
-All source definitions are illustrative assumptions, not claims about an existing org, RNA schema, or configured connector. Validate source fields, keys, deletion semantics, and destination fields before deployment.
-
-## Runtime status
-
-No Snowflake resources have been provisioned or applied, no Fivetran connector or activation is configured or syncing, and no dbt Cloud project or job is deployed. The Terraform and dbt artifacts are maintained as a reference architecture and can be validated locally without live service connections.
-
-See [Repository Structure](docs/architecture/repository-structure.md) and the [Architecture Decision Records](docs/decisions/).
+- Foreign exchange rates, so pipeline and balances can be reported in one currency.
+- Dealer performance: loan volume and delinquency by originating dealership.
+- Row access policies for branch-level reporting.

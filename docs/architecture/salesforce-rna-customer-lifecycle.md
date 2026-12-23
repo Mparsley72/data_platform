@@ -16,29 +16,29 @@ RNA is the banking system of record for customer and financial relationships. Sa
 6. Curated dbt models represent the customer relationship consistently.
 7. A Salesforce integration model exposes a deliberately limited set of RNA-derived attributes for sales-team context.
 
-The first implementation focuses on Salesforce Account to RNA customer mapping. Contact-to-person mapping, loans, transactions, and POS activation are subsequent extensions—not assumptions embedded in this initial contract.
+The outbound contracts cover Salesforce Accounts and Contacts. `mart_crm_customer_acquisition` follows a converted lead through to the first bank account it opens. Bank accounts, transactions, and loans are described in [Banking pipeline](banking-pipeline.md).
 
 ## RNA source and customer reference
 
-The illustrative RNA source contract has separate PERSON and ORG tables. Staging standardizes each entity independently in stg_rna__person and stg_rna__org.
+The illustrative RNA source contract assumes a SQL Server database replicated by Fivetran every 15 minutes. Separate PERSON and ORG tables are expected in the source `dbo` schema; with the example `rna` schema prefix, the assumed Snowflake landing schema is `rna_dbo`. Staging standardizes each entity independently in stg_rna__person and stg_rna__org.
 
 ref_rna_customers is the intermediate customer reference; there is no assumed native RNA CUSTOMER table. It unions non-deleted person and organization records at one row per source entity. The customer key is namespaced to prevent key collisions: PERSON:<person_id> or ORG:<org_id>. The model carries source_record_type and source_record_id so the native source entity remains traceable.
 
-The first-pass contract treats each non-deleted PERSON and ORG record as a customer. Confirm that eligibility rule and the meaning of each source status against actual RNA extracts. An RNA financial account is a separate relationship/product and must not be substituted for a person, organization, or customer.
+The first-pass contract treats each non-deleted PERSON and ORG record as a customer. Eligibility and source status semantics are illustrative and unverified. An RNA financial account is a separate relationship/product and must not be substituted for a person, organization, or customer.
 
 ## Identity mapping contract
 
-rna.customer_identity_crosswalk is an illustrative contract for a stewarded crosswalk. It may be delivered as a governed reference dataset rather than maintained by the transactional RNA application. Each mapping records source system, source entity type, source record ID, the namespaced RNA customer ID when known, enterprise party ID, match method, approval status, effective dates, and reviewer.
+rna.customer_identity_crosswalk is a stewarded crosswalk. It may be delivered as a governed reference dataset rather than maintained by the transactional RNA application. Each mapping records source system, source entity type, source record ID, the namespaced RNA customer ID when known, enterprise party ID, match method, approval status, effective dates, and reviewer.
 
 map_party_source_identity includes approved, non-deleted mappings while retaining effective-dated history. For RNA source records, source_record_type is PERSON or ORG. It does not perform fuzzy matching, infer identity from names or email addresses, or approve its own matches. A separate stewardship process must resolve conflicts and populate the crosswalk.
 
-For RNA customers without a stewarded enterprise party key, dim_customer uses a namespaced RNA-local fallback (RNA:PERSON:<id> or RNA:ORG:<id>). This fallback is not evidence that a Salesforce record represents the same party.
+For RNA customers without a stewarded enterprise party key, dim_customers uses a namespaced RNA-local fallback (RNA:PERSON:<id> or RNA:ORG:<id>). This fallback is not evidence that a Salesforce record represents the same party.
 
 ## Outbound Salesforce contract
 
-integrations/salesforce/salesforce__account_customer_status produces one row per currently eligible Salesforce Account mapping. It exposes the RNA customer identifier, customer type, customer status, party key, and match method. It intentionally excludes balances, transaction data, and sensitive personal attributes.
+salesforce__account_customer_status produces one row per Salesforce Account with an approved mapping in force, and salesforce__contact_customer_status does the same for Contacts. The Account contract exposes the RNA customer identifier, customer type, customer status, party key, and match method. It intentionally excludes balances, transaction data, and sensitive personal attributes.
 
-The model is a Snowflake-side dataset contract only. Fivetran activation, Salesforce field mapping, write permissions, retries, deletion behavior, and operational monitoring must be designed and configured separately. Building this model does not cause data to be written back to Salesforce.
+These models are Snowflake-side contracts only. Fivetran activation, Salesforce field mapping, write permissions, retries, deletion behavior, and operational monitoring must be designed and configured separately. Building them does not cause data to be written back to Salesforce.
 
 ## Assumptions requiring validation
 
@@ -52,4 +52,4 @@ The model is a Snowflake-side dataset contract only. Fivetran activation, Salesf
 
 ## Security and ownership
 
-Only attributes approved for Salesforce consumption should be activated. RNA remains authoritative for customer relationship status. Salesforce users may consume that status for sales context but must not update it as if Salesforce owned the banking relationship. Apply least-privilege Snowflake grants and destination field-level access controls before any live activation.
+The contract exposes only attributes approved for Salesforce consumption. RNA remains authoritative for customer relationship status; Salesforce users may consume that status for sales context but must not update it as if Salesforce owned the banking relationship. Masking and access roles are described in ADR-009.

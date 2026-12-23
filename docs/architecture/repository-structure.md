@@ -6,40 +6,27 @@ The repository root is the platform boundary. Do not add another nested `data_pl
 
 ```text
 data_platform/
-├── analytics/
+├── analytics/                  # dbt project
 │   ├── models/
-│   │   ├── staging/                 # source-aligned contracts
-│   │   │   ├── salesforce/
-│   │   │   ├── rna/
-│   │   │   └── google_analytics/
-│   │   ├── intermediate/            # reusable logic and mappings
-│   │   │   ├── salesforce/
-│   │   │   ├── party/
-│   │   │   └── google_analytics/
-│   │   ├── curated/
-│   │   │   ├── dimensions/
-│   │   │   ├── facts/
-│   │   │   └── obt/
-│   │   ├── marts/                   # analytical distribution products
-│   │   └── integrations/             # destination-specific outbound contracts
-│   │       └── salesforce/
-│   ├── macros/
-│   ├── tests/
-│   ├── snapshots/
+│   │   ├── staging/            # salesforce, rna
+│   │   ├── intermediate/       # salesforce, rna, party, calendar
+│   │   ├── curated/            # dimensions, facts, obt
+│   │   ├── marts/              # crm, deposits, lending, customer
+│   │   └── integrations/       # salesforce
+│   ├── macros/                 # fivetran, governance, history, project, snowflake
 │   ├── seeds/
+│   ├── snapshots/
+│   ├── tests/
 │   └── analyses/
 ├── terraform/
-│   ├── dbt_cloud/
-│   ├── snowflake/
-│   └── fivetran/
-├── scripts/
-│   └── ci/
+│   ├── snowflake/              # includes modules/dbt_environment
+│   ├── fivetran/
+│   └── dbt_cloud/
+├── scripts/ci/                 # convention checks and their tests
 ├── docs/
-│   ├── decisions/
 │   ├── architecture/
-│   └── design/
-└── .github/
-    └── workflows/
+│   └── decisions/
+└── .github/                    # workflow, CI dbt profile, lint stand-ins
 ```
 
 Directories are added with their first substantive files; avoid empty scaffolding without a defined purpose.
@@ -64,7 +51,7 @@ Organized by consuming business domain. Marts are governed analytical products w
 
 ### Integrations
 
-Organized by destination system. Integration models are outbound contracts, not general-purpose marts. They consume curated models and approved mappings, document destination keys and grain, expose only approved fields, and preserve system-of-record ownership. dbt builds the Snowflake-side dataset; a separately configured activation process handles delivery and destination writes.
+Organized by destination system. Integration models are outbound contracts, not general-purpose marts. They consume curated models and approved mappings, document destination keys and grain, expose only approved fields, and preserve system-of-record ownership.
 
 ## Naming and documentation
 
@@ -76,7 +63,7 @@ Organized by destination system. Integration models are outbound contracts, not 
 
 ## Terraform boundary
 
-Terraform is a peer project to analytics. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`. Separate reusable modules from environment-specific roots only where there is a real reuse boundary. Keep state and provider configuration isolated by platform and environment.
+Terraform is a peer project to analytics. Keep separate platform roots for `dbt_cloud/`, `snowflake/`, and `fivetran/`, each with its own state. Add a module only where there is a real reuse boundary, such as the four dbt environments.
 
 ## Git promotion
 

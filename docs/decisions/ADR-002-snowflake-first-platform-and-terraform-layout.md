@@ -1,6 +1,6 @@
 # ADR-002: Snowflake-First Platform and Infrastructure Layout
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Decision owners:** Repository maintainers
 - **Related areas:** SQL conventions, dbt, Snowflake, Terraform, Fivetran
@@ -9,7 +9,7 @@
 
 The project needs an explicit technical point of view. It is not intended to be a warehouse-agnostic dbt demonstration or a portability exercise. The target platform is Snowflake, and the implementation should use Snowflake's capabilities deliberately where they improve clarity, maintainability, or operational behavior.
 
-The repository will also manage several infrastructure concerns together: Snowflake resources, Fivetran connectors, and dbt Cloud configuration. These concerns should remain logically separated while sharing one Terraform root directory.
+The repository will illustrate several infrastructure concerns together: Snowflake resources, Fivetran connectors, and dbt Cloud configuration. These examples are permanently non-deployable and do not describe connected services.
 
 ## Decisions
 
@@ -65,11 +65,11 @@ The three areas have distinct responsibilities:
 
 - `snowflake/`: databases, schemas, roles, grants, warehouses, and other Snowflake resources in project scope.
 - `fivetran/`: destinations, connectors, connector schedules, and schema configuration.
-- `dbt/`: dbt Cloud projects, environments, deployment jobs, and related configuration.
+- `dbt_cloud/`: conceptual dbt Cloud project, repository, connection, and development-environment resources.
 
 Each area should have clear provider/version requirements, inputs, outputs, and environment boundaries. Shared root-level documentation may explain how the Terraform areas fit together. Avoid a single monolithic root module that couples unrelated provider resources.
 
-No Terraform apply is required. The code should be valid and reviewable, and should use variables or safe defaults to avoid accidental provisioning.
+Terraform is never to be applied. The examples use placeholder values and are for architecture review only.
 
 ### 5. Salesforce is the selected CRM source
 
@@ -77,7 +77,7 @@ Use the Fivetran Salesforce connector as the CRM source contract. HubSpot is not
 
 Salesforce provides a useful relational source model for demonstrating accounts, contacts, leads, opportunities, campaigns, and their relationships. The dbt source declarations and staging models must follow the selected Fivetran connector schema and configured destination schema, rather than assuming every optional Salesforce object or field is enabled.
 
-Google Analytics 4 remains the digital analytics connector. The banking ERP remains a separately documented custom source contract.
+RNA is the selected banking source and is assumed to arrive through Fivetran's SQL Server connector.
 
 ## Consequences
 
@@ -98,10 +98,18 @@ Google Analytics 4 remains the digital analytics connector. The banking ERP rema
 ## Review questions
 
 1. Confirm the Snowflake-first SQL policy and the decision not to target ANSI portability.
-2. Confirm the three Terraform subdirectories: `snowflake/`, `fivetran/`, and `dbt/`.
+2. Confirm the three Terraform subdirectories: `snowflake/`, `fivetran/`, and `dbt_cloud/`.
 3. Confirm Salesforce as the sole CRM connector for the initial scope.
 
 
 ## Current repository placement amendment (2026-12-07)
 
 The repository root is the platform boundary. The dbt project is located in `analytics/`; Terraform remains a peer directory. The Terraform platform directories are `snowflake/`, `fivetran/`, and `dbt_cloud/`. This supersedes any earlier `terraform/dbt/` naming.
+
+
+## Implementation (2026-12-23)
+
+- `snowflake/` has one module, `modules/dbt_environment`, because four environments repeat the same database, schemas, role, and grants. The other two roots have nothing to reuse, so they have no modules.
+- Environments are entries in one map instead of `environments/` directories. The four databases share an account and differ in a handful of values, which are easier to compare side by side. Separate accounts would need separate roots and state.
+- Service users authenticate with key pairs. Snowflake is retiring password sign-in for service users.
+- Salesforce source columns use the connector's snake_case names, such as `close_date` and `is_deleted`.

@@ -1,6 +1,6 @@
 # ADR-005: Focused dbt Data Testing and Batch Execution
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Related areas:** dbt data tests, CI/CD, Snowflake compute
 
@@ -50,7 +50,7 @@ For baseline key tests, use the standard `unique` and `not_null` configurations 
 
 ### 5. Version and execution requirements
 
-Batch tests are a dbt v2 capability. Pin a compatible dbt engine version and confirm the flag is enabled in the actual CI and deployment commands. Do not silently assume that the setting is available in older dbt Core or adapter versions.
+Batch tests are a dbt engine capability that depends on version support. This repository enables the example flag for design visibility, but no dbt engine is pinned or run here and no CI or deployment execution is claimed.
 
 ## Consequences
 
@@ -63,3 +63,11 @@ Batch tests are a dbt v2 capability. Pin a compatible dbt engine version and con
 
 - dbt documentation: [Batch tests](https://docs.getdbt.com/reference/global-configs/batch-tests?version=2)
 - dbt documentation: [Add data tests to your DAG](https://docs.getdbt.com/docs/build/data-tests)
+
+
+## Implementation (2026-12-23)
+
+- Data tests check the data. Unit tests check the logic, on fixed inputs. Models with a business rule that could be subtly wrong have a unit test: dormancy, delinquency buckets, daily balances, reversals, stage durations, and primary ownership.
+- Composite keys use `dbt_utils.unique_combination_of_columns`.
+- `assert_daily_balances_reconcile_to_transactions` compares incremental balances with the full transaction history. It is the most expensive test in the project, and it guards the one model that can be wrong without failing.
+- `batch_tests` takes effect on dbt v2. Version 1.12 accepts the flag and runs tests individually.
