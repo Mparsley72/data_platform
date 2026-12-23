@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: dim_customer
+  - name: dim_customers
     description: >
       Current, non-deleted RNA customer relationships assembled from separate
       PERSON and ORG source entities by ref_rna_customers. customer_id is the
@@ -10,14 +10,15 @@ models:
       fallback does not imply cross-system identity resolution.
     columns:
       - name: customer_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: party_id
-        tests:
+        data_tests:
           - not_null
       - name: customer_type
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: ['PERSON', 'ORGANIZATION']
+              arguments:
+                values: ['PERSON', 'ORGANIZATION']

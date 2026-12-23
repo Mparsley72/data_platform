@@ -1,12 +1,12 @@
 version: 2
 
 models:
-  - name: fct_opportunity
+  - name: fct_opportunities
     description: Opportunity-grain fact table. Amounts remain in each record's currency; aggregate across currencies only after applying an approved FX policy.
     columns:
       - name: opportunity_id
         description: One row per active Salesforce Opportunity.
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: account_id

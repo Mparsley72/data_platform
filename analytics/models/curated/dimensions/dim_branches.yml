@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: dim_branches
+    description: Current branch directory, one row per branch, including closed branches.
+    columns:
+      - name: branch_id
+        data_tests:
+          - not_null
+          - unique
+      - name: region_name
+        description: Internal reporting region.

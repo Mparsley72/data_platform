@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: mart_deposits_dormant_accounts
+    description: >
+      Open deposit accounts past the dormancy threshold, one row per account.
+      Used by deposit operations for outreach. The threshold is a single
+      internal policy value, not a state escheatment rule.
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_name
+        description: Display name of the primary owner.
+        config:
+          meta:
+            pii: NAME
+      - name: state_code
+        description: State of the owning branch, which can differ from the customer's state.

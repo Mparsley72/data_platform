@@ -2,20 +2,39 @@ version: 2
 
 models:
   - name: stg_salesforce__opportunity
-    description: Cleaned Salesforce Opportunity records. Amounts remain in source currency; no currency conversion is implied.
+    description: >
+      Salesforce Opportunity records, one row per Opportunity. Amounts stay in the record currency.
     columns:
       - name: opportunity_id
-        description: Stable Salesforce Opportunity identifier.
-        tests:
+        description: Salesforce Opportunity ID.
+        data_tests:
           - not_null
           - unique
       - name: account_id
-        description: Related Salesforce Account identifier.
+        description: Related Account.
+      - name: opportunity_name
+        description: Opportunity name.
+      - name: opportunity_stage
+        description: Current sales stage.
       - name: amount
-        description: Opportunity amount in the record currency.
+        description: Amount in the record currency.
       - name: currency_code
-        description: ISO currency code where supplied by Salesforce.
+        description: ISO currency. Present only when Salesforce multi-currency is enabled.
+      - name: probability_pct
+        description: Probability of winning, from 0 to 100.
+      - name: close_date
+        description: Expected or actual close date.
+      - name: is_closed
+        description: Whether the opportunity is closed.
+      - name: is_won
+        description: Whether the opportunity was won.
+      - name: owner_id
+        description: Owning Salesforce user.
+      - name: created_at
+        description: Salesforce creation timestamp.
+      - name: updated_at
+        description: Salesforce modification timestamp.
       - name: is_deleted
-        description: Fivetran deletion marker normalized to a non-null boolean.
-        tests:
+        description: True when the record was deleted in the source.
+        data_tests:
           - not_null

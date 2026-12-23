@@ -22,9 +22,8 @@ current_party_mapping as (
     from {{ ref('map_party_source_identity') }}
 
     where source_system = 'RNA'
-      and source_record_type in ('PERSON', 'ORG')
-      and current_timestamp() >= effective_from
-      and (effective_to is null or current_timestamp() < effective_to)
+        and source_record_type in ('PERSON', 'ORG')
+        and {{ is_effective() }}
 
 )
 

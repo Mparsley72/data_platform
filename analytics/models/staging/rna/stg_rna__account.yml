@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_rna__account
+    description: >
+      Standardized RNA financial account, one row per account. Unrelated to a Salesforce Account.
+    columns:
+      - name: account_id
+        description: RNA identifier for the financial account.
+        data_tests:
+          - not_null
+          - unique
+      - name: account_number
+        description: Customer-facing account number.
+        config:
+          meta:
+            pii: ACCOUNT_NUMBER
+      - name: product_id
+        description: Product the account was opened under.
+        data_tests:
+          - not_null
+      - name: branch_id
+        description: Owning branch.
+      - name: account_status
+        description: Account status, such as ACTIVE or CLOSED.
+      - name: currency_code
+        description: ISO currency of the account.
+      - name: open_date
+        description: Date the account was opened.
+        data_tests:
+          - not_null
+      - name: close_date
+        description: Date the account was closed; null while open.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null

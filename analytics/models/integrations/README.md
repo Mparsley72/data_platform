@@ -14,6 +14,10 @@ not general-purpose analytical marts.
 
 ## Salesforce
 
-The first contract enriches Salesforce Accounts with a minimal RNA customer
-relationship status. No activation, Salesforce write, or live sync is
-configured by this repository.
+| Model | Destination object | Key |
+|---|---|---|
+| `salesforce__account_customer_status` | Account | `salesforce_account_id` |
+| `salesforce__contact_customer_status` | Contact | `salesforce_contact_id` |
+
+The `salesforce_customer_status_activation` exposure records the reverse ETL job
+that reads both, so a breaking change shows up in lineage before it ships.

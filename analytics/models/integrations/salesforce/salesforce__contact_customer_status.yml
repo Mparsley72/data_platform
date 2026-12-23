@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: salesforce__contact_customer_status
+    description: >
+      Outbound Salesforce Contact enrichment. Grain is one row per Contact with
+      an approved, currently effective mapping to an RNA person. Carries no
+      names, contact details, or balances.
+    columns:
+      - name: salesforce_contact_id
+        description: Destination Contact ID and activation key.
+        data_tests:
+          - not_null
+          - unique
+      - name: rna_customer_id
+        data_tests:
+          - not_null
+      - name: rna_customer_status
+        description: Current RNA customer status. RNA remains authoritative.
+        data_tests:
+          - not_null

@@ -2,6 +2,9 @@ name: data_platform
 version: "1.0.0"
 config-version: 2
 
+# vars.yml is loaded natively from dbt 1.12 onwards.
+require-dbt-version: [">=1.12.0", "<3.0.0"]
+
 profile: data_platform
 
 model-paths: ["models"]
@@ -14,12 +17,17 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+flags:
+  # Groups compatible unique/not_null tests into one query per model (ADR-005).
+  batch_tests: true
+
 models:
   data_platform:
     +snowflake_warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
     staging:
       +schema: staging
       +materialized: view
+      +post-hook: "{{ apply_pii_tags() }}"
     intermediate:
       +schema: intermediate
       +materialized: view
@@ -32,3 +40,11 @@ models:
     integrations:
       +schema: integrations
       +materialized: table
+
+snapshots:
+  data_platform:
+    +snowflake_warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
+
+seeds:
+  data_platform:
+    +schema: intermediate

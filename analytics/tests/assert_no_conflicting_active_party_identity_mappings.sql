@@ -5,8 +5,7 @@ select
 
 from {{ ref('map_party_source_identity') }}
 
-where current_timestamp() >= effective_from
-  and (effective_to is null or current_timestamp() < effective_to)
+where {{ is_effective() }}
 
 group by
     source_system,

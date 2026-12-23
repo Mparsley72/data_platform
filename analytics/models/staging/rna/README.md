@@ -1,19 +1,8 @@
 # RNA staging
 
-RNA is modeled as the banking system of record. Source contracts in this
-folder are illustrative and must be reconciled to actual extracts before
-deployment.
+RNA is the core banking system. Fivetran replicates it from SQL Server, and the connector's `rna` prefix plus the `dbo` source schema gives the landing schema `rna_dbo`.
 
-RNA's source party entities are separate:
-
-- PERSON represents natural persons.
-- ORG represents organizations.
-
-The source layer does not invent a native customer table. The intermediate
-model ref_rna_customers combines the two entities into a common customer
-reference using namespaced identifiers. Customer relationships must remain
-distinct from RNA financial accounts, which are a separate domain.
-
-Retain source deletion and synchronization metadata where available. Confirm
-actual deletion semantics, status meaning, and whether every non-deleted
-PERSON and ORG row qualifies as a customer before relying on this reference.
+- People and organizations are separate tables. RNA has no customer table; `ref_rna_customers` builds that concept.
+- `account` holds every product family. `loan` extends it with servicing state, one row per loan account.
+- `is_deleted` is true when either RNA or Fivetran marks a row as deleted. Staging keeps deleted rows, and later layers filter them.
+- `tax_identifier` and `date_of_birth` are blocked in the connector and never reach Snowflake.

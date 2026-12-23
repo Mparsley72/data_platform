@@ -1,5 +1,5 @@
-# Copy this file to ~/.dbt/profiles.yml and replace values through environment variables.
-# This example uses browser-based SSO. Adapt authenticator for the organization's auth policy.
+# Copy to ~/.dbt/profiles.yml. Developers sign in through SSO; dbt Cloud jobs use key pairs.
+# The dev target also requires DBT_DEVELOPER_NAME, which prefixes your schemas.
 data_platform:
   target: dev
   outputs:
@@ -8,9 +8,42 @@ data_platform:
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       authenticator: externalbrowser
-      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_DEV') }}"
       warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
       database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_DEV') }}"
-      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEV') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
+      threads: 4
+      client_session_keep_alive: false
+    test:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_TEST') }}"
+      warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_TEST') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
+      threads: 4
+      client_session_keep_alive: false
+    ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_CI') }}"
+      warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_CI') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
+      threads: 4
+      client_session_keep_alive: false
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_PROD') }}"
+      warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_PROD') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
       threads: 4
       client_session_keep_alive: false

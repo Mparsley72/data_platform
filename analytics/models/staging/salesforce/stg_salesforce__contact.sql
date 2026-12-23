@@ -8,14 +8,14 @@ renamed as (
 
     select
         id::varchar as contact_id,
-        accountid::varchar as account_id,
-        firstname::varchar as first_name,
-        lastname::varchar as last_name,
+        account_id::varchar as account_id,
+        first_name::varchar as first_name,
+        last_name::varchar as last_name,
         email::varchar as email,
         title::varchar as job_title,
-        createddate::timestamp_ntz as created_at,
-        lastmodifieddate::timestamp_ntz as updated_at,
-        coalesce(_fivetran_deleted, false)::boolean as is_deleted,
+        created_date::timestamp_ntz as created_at,
+        last_modified_date::timestamp_ntz as updated_at,
+        coalesce(is_deleted, false)::boolean as is_deleted,
         _fivetran_synced::timestamp_ntz as fivetran_synced_at
 
     from source

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_dates
+    description: Calendar dimension, one row per day. Bank holidays are not modeled.
+    columns:
+      - name: date_day
+        data_tests:
+          - not_null
+          - unique
+      - name: iso_day_of_week
+        description: 1 for Monday through 7 for Sunday, independent of the session's WEEK_START.
+      - name: is_month_end
+        description: True on the last calendar day of the month.

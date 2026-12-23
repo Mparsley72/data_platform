@@ -1,0 +1,27 @@
+version: 2
+
+seeds:
+  - name: map_transaction_type_category
+    description: >
+      Maps RNA transaction type codes to reporting categories. One row per
+      source code. Changing a mapping requires a full refresh of
+      fct_account_transactions, which stores the category.
+    config:
+      column_types:
+        transaction_type_code: varchar
+        transaction_category: varchar
+        is_customer_initiated: boolean
+    columns:
+      - name: transaction_type_code
+        data_tests:
+          - not_null
+          - unique
+      - name: transaction_category
+        data_tests:
+          - not_null
+      - name: is_customer_initiated
+        description: >
+          True when the account holder caused the transaction. Automated credits,
+          interest, and fees do not count as activity for dormancy.
+        data_tests:
+          - not_null

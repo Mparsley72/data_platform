@@ -5,7 +5,7 @@ models:
     description: Opportunity-level transformation enriched with current, non-deleted Account attributes. Amounts are not converted across currencies.
     columns:
       - name: opportunity_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: account_id

@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: semantic_crm_opportunity_pipeline
+    description: >
+      Snowflake Semantic View over opportunities and Salesforce Accounts. Reads
+      the fact rather than mart_crm_opportunity_pipeline so ratios such as win
+      rate are computed at the grain of the query.

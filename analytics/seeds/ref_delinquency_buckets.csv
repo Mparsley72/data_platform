@@ -1,0 +1,6 @@
+delinquency_bucket,min_days_past_due,max_days_past_due,sort_order
+CURRENT,0,0,1
+1-29 DPD,1,29,2
+30-59 DPD,30,59,3
+60-89 DPD,60,89,4
+90+ DPD,90,99999,5

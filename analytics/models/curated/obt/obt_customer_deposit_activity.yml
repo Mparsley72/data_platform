@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: obt_customer_deposit_activity
+    description: >
+      Monthly deposit behavior per customer. Grain is one row per primary
+      owner, calendar month, and currency. Built for analysts and feature
+      extraction that need one flat table; a dimensional interface would
+      require them to resolve semi-additive balances and account ownership in
+      every query. Rebuilt in full on each scheduled run. The current month is
+      partial, so its month_end_balance is the latest balance.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [customer_id, activity_month, currency_code]
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: activity_month
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: average_daily_balance
+        description: Sum across accounts of each account's average over the days it was open in the month.
+      - name: deposit_amount
+        description: Net of reversals.

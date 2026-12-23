@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: tr_loan_calculate_daily_delinquency
+    description: >
+      Loan position and delinquency at the end of each day, reconstructed from
+      snap_rna__loan. Grain is one row per loan per day. History begins with
+      the first snapshot run; earlier positions are not recoverable.
+    columns:
+      - name: account_id
+      - name: position_date
+      - name: days_past_due
+        description: Days from the oldest unpaid due date to position_date. Zero when nothing is past due.
+      - name: delinquency_bucket
+        description: Range from ref_delinquency_buckets.
+
+unit_tests:
+  - name: delinquency_uses_end_of_day_version_and_buckets
+    model: tr_loan_calculate_daily_delinquency
+    overrides:
+      vars:
+        as_of_date: "2026-03-02"
+    given:
+      - input: ref('snap_rna__loan')
+        rows:
+          - {account_id: l1, current_principal: 1000, next_due_date: "2026-01-31", past_due_amount: 50, charge_off_date: null, is_deleted: false, dbt_valid_from: "2026-02-01 08:00:00", dbt_valid_to: "2026-03-02 09:00:00"}
+          - {account_id: l1, current_principal: 950, next_due_date: "2026-03-31", past_due_amount: 0, charge_off_date: null, is_deleted: false, dbt_valid_from: "2026-03-02 09:00:00", dbt_valid_to: null}
+      - input: ref('ref_calendar_dates')
+        rows:
+          - {calendar_date: "2026-01-31"}
+          - {calendar_date: "2026-03-01"}
+          - {calendar_date: "2026-03-02"}
+          - {calendar_date: "2026-03-03"}
+      - input: ref('ref_delinquency_buckets')
+        rows:
+          - {delinquency_bucket: CURRENT, min_days_past_due: 0, max_days_past_due: 0}
+          - {delinquency_bucket: 1-29 DPD, min_days_past_due: 1, max_days_past_due: 29}
+    expect:
+      rows:
+        - {account_id: l1, position_date: "2026-03-01", current_principal: 1000, days_past_due: 29, delinquency_bucket: 1-29 DPD}
+        - {account_id: l1, position_date: "2026-03-02", current_principal: 950, days_past_due: 0, delinquency_bucket: CURRENT}

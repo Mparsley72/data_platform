@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: ref_calendar_dates
+    description: >
+      Continuous date spine between calendar_start_date and calendar_end_date.
+      Intermediate models use it to fill date gaps; dim_dates adds the
+      reporting attributes.
+    columns:
+      - name: calendar_date
+        data_tests:
+          - not_null
+          - unique

@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: tr_account_calculate_daily_balances
+    description: >
+      End-of-day balance for every deposit account and calendar day, derived
+      from transactions. Grain is one row per account per day, including days
+      without activity. Runs on the medium warehouse because it densifies and
+      windows the largest table in the platform (ADR-004). Loan balances come
+      from servicing state instead; see fct_loan_daily_positions.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_id, balance_date]
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: balance_date
+        data_tests:
+          - not_null
+      - name: ending_balance
+        description: Balance after all transactions effective on or before balance_date.
+        data_tests:
+          - not_null
+      - name: synced_through_at
+        description: Latest transaction sync included when the row was built. Watermark for the next run.
+
+unit_tests:
+  - name: daily_balances_fill_days_without_activity
+    model: tr_account_calculate_daily_balances
+    overrides:
+      macros:
+        is_incremental: false
+      vars:
+        as_of_date: "2026-01-04"
+    given:
+      - input: ref('ref_rna_accounts')
+        rows:
+          - {account_id: a1, product_family: DEPOSIT, open_date: "2026-01-01", close_date: null}
+          - {account_id: l1, product_family: LOAN, open_date: "2026-01-01", close_date: null}
+      - input: ref('stg_rna__account_transaction')
+        rows:
+          - {account_id: a1, effective_date: "2026-01-01", fivetran_synced_at: "2026-01-01 12:00:00"}
+          - {account_id: a1, effective_date: "2026-01-03", fivetran_synced_at: "2026-01-03 12:00:00"}
+      - input: ref('tr_account_transaction_classify')
+        rows:
+          - {account_id: a1, effective_date: "2026-01-01", signed_amount: 100}
+          - {account_id: a1, effective_date: "2026-01-03", signed_amount: -30}
+          - {account_id: l1, effective_date: "2026-01-03", signed_amount: 500}
+      - input: ref('ref_calendar_dates')
+        rows:
+          - {calendar_date: "2026-01-01"}
+          - {calendar_date: "2026-01-02"}
+          - {calendar_date: "2026-01-03"}
+          - {calendar_date: "2026-01-04"}
+          - {calendar_date: "2026-01-05"}
+    expect:
+      rows:
+        - {account_id: a1, balance_date: "2026-01-01", ending_balance: 100, transaction_count: 1}
+        - {account_id: a1, balance_date: "2026-01-02", ending_balance: 100, transaction_count: 0}
+        - {account_id: a1, balance_date: "2026-01-03", ending_balance: 70, transaction_count: 1}
+        - {account_id: a1, balance_date: "2026-01-04", ending_balance: 70, transaction_count: 0}
+
+  - name: daily_balances_rebuild_from_late_arriving_transaction
+    description: >
+      A transaction effective on the 2nd syncs after the 3rd was loaded, so the
+      run must restart from the 2nd using the balance stored for the 1st.
+    model: tr_account_calculate_daily_balances
+    overrides:
+      macros:
+        is_incremental: true
+      vars:
+        as_of_date: "2026-01-04"
+    given:
+      - input: ref('ref_rna_accounts')
+        rows:
+          - {account_id: a1, product_family: DEPOSIT, open_date: "2026-01-01", close_date: null}
+      - input: ref('stg_rna__account_transaction')
+        rows:
+          - {account_id: a1, effective_date: "2026-01-01", fivetran_synced_at: "2026-01-01 12:00:00"}
+          - {account_id: a1, effective_date: "2026-01-02", fivetran_synced_at: "2026-01-04 12:00:00"}
+      - input: ref('tr_account_transaction_classify')
+        rows:
+          - {account_id: a1, effective_date: "2026-01-01", signed_amount: 100}
+          - {account_id: a1, effective_date: "2026-01-02", signed_amount: 50}
+      - input: ref('ref_calendar_dates')
+        rows:
+          - {calendar_date: "2026-01-01"}
+          - {calendar_date: "2026-01-02"}
+          - {calendar_date: "2026-01-03"}
+          - {calendar_date: "2026-01-04"}
+      - input: this
+        rows:
+          - {account_id: a1, balance_date: "2026-01-01", ending_balance: 100, synced_through_at: "2026-01-03 12:00:00"}
+          - {account_id: a1, balance_date: "2026-01-02", ending_balance: 100, synced_through_at: "2026-01-03 12:00:00"}
+          - {account_id: a1, balance_date: "2026-01-03", ending_balance: 100, synced_through_at: "2026-01-03 12:00:00"}
+    expect:
+      rows:
+        - {account_id: a1, balance_date: "2026-01-02", ending_balance: 150}
+        - {account_id: a1, balance_date: "2026-01-03", ending_balance: 150}
+        - {account_id: a1, balance_date: "2026-01-04", ending_balance: 150}

@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_rna__loan
+    description: >
+      Current loan servicing state, one row per loan account. History is captured by snap_rna__loan.
+    columns:
+      - name: account_id
+        description: Financial account of the loan.
+        data_tests:
+          - not_null
+          - unique
+      - name: dealer_org_id
+        description: Originating dealership for indirect loans.
+      - name: original_principal
+        description: Principal at origination.
+      - name: current_principal
+        description: Outstanding principal.
+        data_tests:
+          - not_null
+      - name: interest_rate
+        description: Annual rate as a fraction, such as 0.0675.
+      - name: origination_date
+        description: Origination date.
+      - name: maturity_date
+        description: Contractual maturity date.
+      - name: next_due_date
+        description: Oldest unpaid installment due date.
+      - name: past_due_amount
+        description: Amount currently past due.
+      - name: is_non_accrual
+        description: Whether interest accrual has stopped.
+      - name: charge_off_date
+        description: Charge-off date, when applicable.
+      - name: created_at
+        description: Source record creation timestamp.
+      - name: updated_at
+        description: Most recent source update timestamp.
+      - name: is_deleted
+        description: True when either RNA or Fivetran marks the record as deleted.
+        data_tests:
+          - not_null
