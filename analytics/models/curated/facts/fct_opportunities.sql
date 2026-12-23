@@ -1,3 +1,5 @@
+{{ configure_dynamic_table('30 minutes') }}
+
 select
     opportunity_id,
     account_id,

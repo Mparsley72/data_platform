@@ -25,14 +25,14 @@ data_platform:
       schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
       threads: 4
       client_session_keep_alive: false
-    ci:
+    uat:
       type: snowflake
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       authenticator: externalbrowser
-      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_CI') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ANALYTICS_DBT_UAT') }}"
       warehouse: "{{ env_var('DBT_DEFAULT_WAREHOUSE', 'ANALYTICS_SMALL_WH') }}"
-      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_CI') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS_UAT') }}"
       schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'DBT_DEFAULT') }}"
       threads: 4
       client_session_keep_alive: false

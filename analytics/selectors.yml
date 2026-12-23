@@ -30,14 +30,21 @@ selectors:
           parents: true
           children: true
 
-  - name: scheduled_build
+  - name: rna_daily
     description: >
-      Hourly production build. Dynamic Tables are excluded because Snowflake
-      refreshes them against their own target lag in production (ADR-008).
+      Daily production build of everything that depends on RNA, including
+      snapshots and tests. Dynamic Tables are left to Snowflake (ADR-010).
     definition:
       union:
-        - method: fqn
-          value: "*"
+        - method: source
+          value: rna
+          children: true
         - exclude:
             - method: config.materialized
               value: dynamic_table
+
+  - name: dynamic_tables
+    description: Dynamic Tables and their tests. Snowflake refreshes these in production, so a separate job tests them.
+    definition:
+      method: config.materialized
+      value: dynamic_table

@@ -1,3 +1,5 @@
+{{ configure_dynamic_table('30 minutes') }}
+
 select
     account_id,
     account_name,

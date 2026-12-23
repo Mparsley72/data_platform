@@ -1,3 +1,5 @@
+{{ configure_dynamic_table('30 minutes') }}
+
 select
     stages.opportunity_history_id,
     stages.opportunity_id,
